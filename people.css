@@ -1,0 +1,349 @@
+.people-preview-section {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 75% 38%, rgba(212, 255, 58, .055), transparent 38%),
+    #0b0b0a;
+}
+
+.people-carousel-shell {
+  position: relative;
+}
+
+.people-carousel-viewport {
+  display: flex;
+  gap: 18px;
+  width: 100%;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  touch-action: pan-x;
+}
+
+.people-carousel-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.people-card {
+  min-width: 0;
+  flex: 0 0 calc((100% - 54px) / 4);
+  overflow: hidden;
+  border: 1px solid rgba(242, 240, 233, .14);
+  border-radius: 18px;
+  background: linear-gradient(155deg, #1a1a17, #11110f);
+  scroll-snap-align: start;
+}
+
+.people-card-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(212, 255, 58, .11), transparent 38%),
+    #171715;
+}
+
+.people-card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.people-card-details {
+  min-height: 180px;
+  padding: 20px;
+}
+
+.people-category {
+  display: inline-block;
+  margin: 0 0 12px;
+  color: var(--lime);
+  font: 700 .64rem var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.people-card h3 {
+  margin: 0 0 10px;
+  font: 800 clamp(1.15rem, 1.65vw, 1.55rem)/1.15 var(--display);
+  overflow-wrap: anywhere;
+}
+
+.people-designation,
+.people-organization,
+.people-bio {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+.people-organization {
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.people-bio {
+  margin-top: 12px;
+}
+
+.people-linkedin {
+  display: inline-flex;
+  margin-top: 8px;
+  color: var(--lime);
+  font: 700 .68rem var(--mono);
+  text-decoration: none;
+}
+
+.people-linkedin:hover,
+.people-linkedin:focus-visible {
+  text-decoration: underline;
+}
+
+.people-announcement,
+.people-roster-announcement {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  margin: 0;
+  border: 1px solid rgba(212, 255, 58, .42);
+  border-radius: 18px;
+  background:
+    linear-gradient(rgba(242, 240, 233, .025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242, 240, 233, .025) 1px, transparent 1px),
+    #12120f;
+  background-size: 32px 32px;
+  color: var(--lime);
+  font: 800 clamp(1rem, 2vw, 1.25rem) var(--mono);
+  letter-spacing: .08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.people-announcement {
+  width: 100%;
+  flex: 0 0 100%;
+}
+
+.people-carousel-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.people-carousel-controls[hidden] {
+  display: none;
+}
+
+.people-carousel-arrow {
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(212, 255, 58, .65);
+  border-radius: 50%;
+  background: #171715;
+  color: var(--lime);
+  cursor: pointer;
+  font: 700 1rem var(--mono);
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.people-carousel-arrow:hover,
+.people-carousel-arrow:focus-visible {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.people-view-all {
+  margin: 32px auto 0;
+}
+
+.people-preview-section > .people-view-all {
+  display: flex;
+  width: fit-content;
+}
+
+.people-view-all:hover,
+.people-view-all:focus-visible {
+  box-shadow: 0 0 24px rgba(212, 255, 58, .2);
+}
+
+.judges-mentors-page {
+  min-height: 100vh;
+}
+
+.people-directory-header {
+  position: relative;
+}
+
+.people-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--lime);
+  font: 700 .68rem var(--mono);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.people-back-link:hover,
+.people-back-link:focus-visible {
+  text-decoration: underline;
+}
+
+.people-judges-section {
+  position: relative;
+  isolation: isolate;
+  min-height: 55vh;
+  background:
+    radial-gradient(ellipse at 75% 35%, rgba(212, 255, 58, .07), transparent 38%),
+    #0b0b0a;
+}
+
+.people-judges-section::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background-image:
+    linear-gradient(rgba(242, 240, 233, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242, 240, 233, .035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 72% 45%, #000 0, transparent 78%);
+}
+
+.people-roster-heading h1,
+.people-roster-heading h2 {
+  margin: 0;
+  font: 900 clamp(2.9rem, 6vw, 5rem)/.95 var(--display);
+  letter-spacing: -.065em;
+}
+
+.people-roster-heading h1 em {
+  color: var(--lime);
+  font-style: normal;
+}
+
+.people-judges-section .people-roster-heading .eyebrow {
+  margin-bottom: 18px;
+  color: var(--muted);
+}
+
+.people-roster-section {
+  padding: clamp(64px, 8vw, 104px) 5vw;
+  border-bottom: 1px solid var(--line);
+}
+
+.people-roster-section:not(.people-judges-section) {
+  background: #11110f;
+}
+
+.people-roster-heading {
+  max-width: 1400px;
+  margin: 0 auto 38px;
+}
+
+.people-roster-heading .kicker {
+  margin-bottom: 18px;
+  color: var(--lime);
+}
+
+.people-roster-intro {
+  max-width: 680px;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.people-grid .people-card {
+  width: 100%;
+}
+
+.people-grid .people-card-photo {
+  aspect-ratio: 4 / 3;
+}
+
+.people-roster-announcement {
+  grid-column: 1 / -1;
+  min-height: 240px;
+}
+
+@media (max-width: 1100px) {
+  .people-card {
+    flex-basis: calc((100% - 36px) / 3);
+  }
+
+  .people-carousel-viewport[data-profile-count="1"] .people-card {
+    flex-basis: min(100%, 420px);
+  }
+
+  .people-carousel-viewport[data-profile-count="2"] .people-card {
+    flex-basis: calc((100% - 18px) / 2);
+  }
+
+  .people-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .people-carousel-viewport {
+    gap: 14px;
+    padding-right: 0;
+  }
+
+  .people-card,
+  .people-carousel-viewport[data-profile-count="1"] .people-card,
+  .people-carousel-viewport[data-profile-count="2"] .people-card {
+    flex-basis: 82%;
+  }
+
+  .people-card-details {
+    min-height: 160px;
+    padding: 18px;
+  }
+
+  .people-card h3 {
+    font-size: 1.25rem;
+  }
+
+  .people-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .people-roster-section {
+    padding: 64px 5vw;
+  }
+
+  .people-roster-announcement {
+    min-height: 180px;
+  }
+
+  .people-carousel-controls {
+    margin-top: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .people-carousel-viewport {
+    scroll-behavior: auto;
+  }
+
+  .people-carousel-arrow {
+    transition: none;
+  }
+}
