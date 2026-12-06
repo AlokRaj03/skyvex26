@@ -1,0 +1,6 @@
+
+# Protect all Core Team files
+/core-team/** @AlokRaj03
+
+# Protect ownership rules
+/.github/CODEOWNERS @AlokRaj03
