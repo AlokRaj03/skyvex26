@@ -49,10 +49,9 @@ document.getElementById("theme-grid").innerHTML = data.themes.map((theme, index)
   `<article class="theme-card"><span>${String(index + 1).padStart(2, "0")}</span><h3>${theme[0]}</h3><p>${theme[1]}</p></article>`
 ).join("");
 document.getElementById("recognition-list").innerHTML = data.specialRecognitions.map(item => `<strong>${item}</strong>`).join("");
-document.getElementById("special-recognition-copy").textContent = data.specialRecognitions.join(" · ");
 
 document.getElementById("award-list").innerHTML = data.awards.map(award =>
-  `<article><small>${award.place}</small><strong>${award.amount}</strong></article>`
+  `<article class="reward-card"><small>${award.place}</small><strong>${award.amount}</strong></article>`
 ).join("");
 
 const partners = window.SKYVEX_PARTNERS;
@@ -60,11 +59,14 @@ const featuredPartners = partners.filter(partner => partner.featured).sort((a, b
 const prizePartner = partners.find(partner => partner.id === "coding-thinker");
 
 if (prizePartner) {
-  const prizePartnerName = document.querySelector("[data-prize-partner-name]");
+  document.querySelectorAll("[data-prize-partner-name]").forEach(name => {
+    name.textContent = prizePartner.name;
+  });
   const prizePartnerLogo = document.querySelector("[data-prize-partner-logo]");
-  prizePartnerName.textContent = prizePartner.name;
-  prizePartnerLogo.src = prizePartner.logo;
-  prizePartnerLogo.alt = prizePartner.name;
+  if (prizePartnerLogo) {
+    prizePartnerLogo.src = prizePartner.logo;
+    prizePartnerLogo.alt = prizePartner.name;
+  }
 }
 
 const marquee = document.querySelector("[data-partner-marquee]");

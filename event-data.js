@@ -15,9 +15,9 @@ window.SKYVEX_DATA = {
     { milestone: "24-hour offline hackathon", date: "To be announced", detail: "On campus at Technocrats Institute of Technology, Bhopal." }
   ],
   awards: [
-    { place: "winner", amount: "₹50,000" },
-    { place: "1st runner-up", amount: "₹25,000" },
-    { place: "2nd runner-up", amount: "₹11,000" }
+    { place: "Winner", amount: "₹50,000" },
+    { place: "1st Runner-up", amount: "₹25,000" },
+    { place: "2nd Runner-up", amount: "₹11,000" }
   ],
   specialRecognitions: ["Best Bharat-first Product", "Best Women-led Team", "Best First-time Team"],
   themes: [
