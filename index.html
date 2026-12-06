@@ -45,7 +45,7 @@
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu"><span></span><span></span></button>
     <nav id="main-nav" class="main-nav" aria-label="Main navigation">
-      <a href="#about">About</a>            <a href="#rounds">Rounds</a><a href="#themes">Tracks</a><a href="#timeline">Timeline</a><a href="#schedule">Schedule</a><a href="#guidelines">Rules</a><a href="#prizes">Prizes</a><a href="#faq">FAQ</a>
+      <a href="#about">About</a>            <a href="#rounds">Rounds</a><a href="#themes">Tracks</a><a href="#timeline">Timeline</a><a href="#schedule">Schedule</a><a href="#guidelines">Rules</a><a href="#prizes">Prizes</a><a href="#partners-showcase">Partners</a><a href="#faq">FAQ</a>
       <span class="nav-register" data-registration-slot></span>
     </nav>
   </header>
@@ -76,7 +76,7 @@
       </div>
       <aside class="prize-banner">
         <span>Prize pool</span><strong>₹1,00,000</strong>
-        <p>Official Prize Partner: <b>Coding Thinker</b></p>
+        <p>Official Prize Partner: <b data-prize-partner-name>Coding Thinker</b></p>
       </aside>
     </section>
 
@@ -223,7 +223,7 @@
         <div id="award-list" class="award-list"></div>
         <aside class="partner-card">
           <small>Official prize partner</small>
-          <img class="partner-logo" src="assets/coding-thinker-logo.png" alt="Coding Thinker">
+          <img class="partner-logo" data-prize-partner-logo src="assets/coding-thinker-logo.png" alt="Coding Thinker">
           <hr>
           <small>Official registration platform</small><strong>Unstop</strong>
         </aside>
@@ -235,6 +235,27 @@
       </div>
       <p>Selected teams may receive post-event mentoring and a <b>Demo Day at TIT</b>. Every Round 2 participant receives a certificate after submitting the feedback form.</p>
       <a class="text-link" href="mailto:Studentcouncil@technocratsgroup.edu.in?subject=SKYVEX%20'26%20Sponsorship">Sponsorship inquiries</a>
+    </section>
+
+    <section id="partners-showcase" class="section partner-showcase" tabindex="0" aria-labelledby="partners-showcase-title">
+      <div class="section-heading">
+        <p class="kicker">Partners &amp; Sponsors</p>
+        <h2 id="partners-showcase-title">The people<br><em>behind SKYVEX.</em></h2>
+      </div>
+      <p class="partner-showcase-intro">Meet the organizations powering innovation at SKYVEX '26.</p>
+      <div class="partner-marquee" aria-label="Featured SKYVEX '26 partners">
+        <div class="partner-marquee-track" data-partner-marquee aria-hidden="true"></div>
+      </div>
+      <p class="sr-only" data-featured-partner-names></p>
+      <button class="partner-touch-trigger" type="button" aria-expanded="false" aria-controls="partners-overlay">Tap to explore partners <span aria-hidden="true">↓</span></button>
+      <div class="partner-showcase-overlay" id="partners-overlay" aria-hidden="true">
+        <div class="partner-overlay-content">
+          <p class="kicker">SKYVEX '26 · In good company</p>
+          <h3>Meet Our Amazing Partners</h3>
+          <p>Discover the organizations powering innovation at SKYVEX '26.</p>
+          <a class="partner-explore-button" href="partners/">Explore All Partners <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
     </section>
 
     <section id="venue" class="section venue-section">
@@ -324,6 +345,7 @@
     </div>
   </footer>
   <script src="event-data.js"></script>
+  <script src="partners-data.js"></script>
   <script src="app.js"></script>
   <script src="people-data.js"></script>
   <script src="people.js"></script>
