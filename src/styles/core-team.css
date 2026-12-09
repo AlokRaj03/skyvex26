@@ -6,7 +6,7 @@
   --team-lime: #d3ff36;
 }
 
-html {
+html:has(body.core-team-page) {
   scroll-behavior: auto;
 }
 
