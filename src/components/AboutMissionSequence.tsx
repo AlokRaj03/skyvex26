@@ -28,7 +28,7 @@ export const MISSION_STAGES: readonly MissionStage[] = [
     tag: "OPEN ELIMINATION",
     description:
       "Choose a theme, identify a target user, validate the problem, and submit the idea.",
-    imageSrc: "/mission/planet-01.png",
+    imageSrc: "/mission/planet-01.webp",
     previewLabel: "01 // ONLINE IDEATION",
     coordinates: "23.2599° N · 77.4126° E",
     accent: "#ff8a3d",
@@ -42,7 +42,7 @@ export const MISSION_STAGES: readonly MissionStage[] = [
     tag: "MENTORSHIP SPRINT",
     description:
       "Shortlisted teams learn how to scope, deploy, and pitch an MVP.",
-    imageSrc: "/mission/planet-02.png",
+    imageSrc: "/mission/planet-02.webp",
     previewLabel: "02 // FOUNDER BOOTCAMP",
     coordinates: "14.8120° N · 92.1408° E",
     accent: "#7db2ff",
@@ -56,7 +56,7 @@ export const MISSION_STAGES: readonly MissionStage[] = [
     tag: "24-HOUR HACKATHON",
     description:
       "Build and deploy the product during a 24-hour sprint with mentors.",
-    imageSrc: "/mission/planet-03.png",
+    imageSrc: "/mission/planet-03.webp",
     previewLabel: "03 // ON-CAMPUS MVP",
     coordinates: "00.0000° N · 118.4200° E",
     accent: "#59c9ff",
@@ -70,7 +70,7 @@ export const MISSION_STAGES: readonly MissionStage[] = [
     tag: "TOP 10 FINALE",
     description:
       "Demonstrate the product to judges. The top 10 teams advance to the final pitch.",
-    imageSrc: "/mission/planet-04.png",
+    imageSrc: "/mission/planet-04.webp",
     previewLabel: "04 // EXPO & PITCH",
     coordinates: "18.6500° S · 144.3200° E",
     accent: "#ff9b59",
@@ -84,7 +84,7 @@ export const MISSION_STAGES: readonly MissionStage[] = [
     tag: "OPTIONAL STAGE",
     description:
       "Selected teams receive further mentoring and a Demo Day opportunity at TIT. Dates will be announced.",
-    imageSrc: "/mission/planet-05.png",
+    imageSrc: "/mission/planet-05.webp",
     previewLabel: "05 // LAUNCH PHASE",
     coordinates: "00.6740° N · 23.4730° E",
     accent: "#ff8a3d",
@@ -349,8 +349,11 @@ export function AboutMissionSequence() {
 
                 <div className="about-astronaut-wrap" aria-hidden="true">
                   <img
-                    src="/hero/astronaut-cutout.png"
+                    src="/hero/astronaut-cutout.webp"
                     alt=""
+                    width={480}
+                    height={480}
+                    decoding="async"
                     className="about-astronaut-img"
                   />
                 </div>
@@ -464,8 +467,10 @@ export function AboutMissionSequence() {
                           <img
                             src={stage.imageSrc}
                             alt={`${stage.num} ${stage.title} orbital station`}
+                            width={480}
+                            height={480}
                             className="mission-station-art"
-                            loading="lazy"
+                            decoding="async"
                           />
                         </div>
 

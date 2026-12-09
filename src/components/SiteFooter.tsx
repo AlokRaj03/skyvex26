@@ -24,10 +24,17 @@ export function SiteFooter({ brandHref = "#top" }: SiteFooterProps) {
               className="footer-logos"
               aria-label="Hosted by TIT Group and Student Council"
             >
-              <img src="/assets/tit-group-logo.png" alt="TIT Group" />
               <img
-                src="/assets/student-council-logo.png"
+                src="/assets/tit-group-logo.webp"
+                alt="TIT Group"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                src="/assets/student-council-logo.webp"
                 alt="TIT Student Council"
+                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>

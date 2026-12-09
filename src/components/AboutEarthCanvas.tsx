@@ -54,7 +54,7 @@ export function AboutEarthCanvas() {
     }
 
     const activeRenderer = renderer;
-    activeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    activeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     activeRenderer.setClearColor(0x000000, 0);
     activeRenderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -70,9 +70,9 @@ export function AboutEarthCanvas() {
     planetGroup.rotation.z = THREE.MathUtils.degToRad(-19);
     earthPivot.add(planetGroup);
 
-    const earthGeom = new THREE.SphereGeometry(1.06, 64, 64);
+    const earthGeom = new THREE.SphereGeometry(1.06, 48, 48);
     const texLoader = new THREE.TextureLoader();
-    const earthTex = texLoader.load("/mission/earth-equirect.jpg", () => {
+    const earthTex = texLoader.load("/mission/earth-equirect.webp", () => {
       earthTex.colorSpace = THREE.SRGBColorSpace;
       earthTex.anisotropy = Math.min(
         4,
@@ -97,7 +97,7 @@ export function AboutEarthCanvas() {
     earthMesh.rotation.y = -3.45;
     planetGroup.add(earthMesh);
 
-    const atmoGeom = new THREE.SphereGeometry(1.125, 64, 64);
+    const atmoGeom = new THREE.SphereGeometry(1.125, 48, 48);
     const atmoMat = new THREE.ShaderMaterial({
       vertexShader: ATMOSPHERE_VERTEX,
       fragmentShader: ATMOSPHERE_FRAGMENT,
@@ -178,12 +178,33 @@ export function AboutEarthCanvas() {
     const resizeObserver = new ResizeObserver(syncSize);
     resizeObserver.observe(container);
 
+    let rafId = 0;
     let isVisible = true;
+    const startTime = performance.now();
+
+    function stopLoop() {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function startLoop() {
+      if (!rafId && isVisible) {
+        rafId = window.requestAnimationFrame(renderLoop);
+      }
+    }
+
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
       },
-      { rootMargin: "220px" }
+      { rootMargin: "200px" }
     );
     intersectionObserver.observe(container);
 
@@ -193,7 +214,7 @@ export function AboutEarthCanvas() {
     let currentPointerY = 0;
 
     function handlePointerMove(event: PointerEvent) {
-      if (prefersReducedMotion) return;
+      if (prefersReducedMotion || !isVisible) return;
       const nx = (event.clientX / window.innerWidth - 0.5) * 2;
       const ny = (event.clientY / window.innerHeight - 0.5) * 2;
       targetPointerX = THREE.MathUtils.clamp(nx, -1, 1);
@@ -204,11 +225,8 @@ export function AboutEarthCanvas() {
       passive: true,
     });
 
-    let rafId = 0;
-    const startTime = performance.now();
-
     function renderLoop(now: number) {
-      rafId = window.requestAnimationFrame(renderLoop);
+      rafId = 0;
       if (!isVisible) return;
 
       const elapsed = (now - startTime) * 0.001;
@@ -237,12 +255,13 @@ export function AboutEarthCanvas() {
       earthPivot.rotation.x = currentPointerY * 0.09;
 
       activeRenderer.render(scene, camera);
+      rafId = window.requestAnimationFrame(renderLoop);
     }
 
-    rafId = window.requestAnimationFrame(renderLoop);
+    startLoop();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       window.removeEventListener("pointermove", handlePointerMove);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
