@@ -144,16 +144,27 @@ export function HeroStage({ prizePartnerName }: HeroStageProps) {
     let curX = 0;
     let curY = 0;
     let rafId = 0;
+    let isHeroVisible = true;
+
+    function scheduleTick() {
+      if (!rafId && isHeroVisible) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    }
 
     function handleMove(event: PointerEvent) {
-      if (event.pointerType !== "mouse") return;
+      if (event.pointerType !== "mouse" || !isHeroVisible) return;
       targetX = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
       targetY = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      scheduleTick();
     }
 
     function updateParallax() {
-      curX += (targetX - curX) * 0.075;
-      curY += (targetY - curY) * 0.075;
+      rafId = 0;
+      if (!isHeroVisible) return;
+
+      curX += (targetX - curX) * 0.085;
+      curY += (targetY - curY) * 0.085;
 
       if (earthEl) {
         earthEl.style.transform = `translate3d(${(-curX * 14).toFixed(2)}px, ${(
@@ -175,14 +186,36 @@ export function HeroStage({ prizePartnerName }: HeroStageProps) {
         ).toFixed(2)}deg) rotateX(${(-curY * 5).toFixed(2)}deg)`;
       }
 
-      rafId = window.requestAnimationFrame(updateParallax);
+      if (
+        Math.abs(targetX - curX) > 0.0004 ||
+        Math.abs(targetY - curY) > 0.0004
+      ) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
     }
 
-    rafId = window.requestAnimationFrame(updateParallax);
+    const observer = heroRef.current
+      ? new IntersectionObserver(
+          (entries) => {
+            isHeroVisible = Boolean(entries[0]?.isIntersecting);
+            if (!isHeroVisible && rafId) {
+              window.cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          },
+          { rootMargin: "150px" }
+        )
+      : null;
+
+    if (observer && heroRef.current) {
+      observer.observe(heroRef.current);
+    }
+
     window.addEventListener("pointermove", handleMove, { passive: true });
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
       window.removeEventListener("pointermove", handleMove);
     };
   }, []);
@@ -202,8 +235,10 @@ export function HeroStage({ prizePartnerName }: HeroStageProps) {
           <div ref={earthParallaxRef} className="hero-earth-parallax">
             <img
               className="hero-earth-img"
-              src="/hero/earth-space.jpg"
+              src="/hero/earth-space.webp"
               alt=""
+              fetchPriority="high"
+              decoding="async"
             />
           </div>
           <div className="hero-space-scrim" />
@@ -273,8 +308,12 @@ export function HeroStage({ prizePartnerName }: HeroStageProps) {
             <div className="hero-astronaut-float">
               <img
                 className="hero-astronaut-img"
-                src="/hero/astronaut-cutout.png"
+                src="/hero/astronaut-cutout.webp"
                 alt=""
+                width={900}
+                height={900}
+                fetchPriority="high"
+                decoding="async"
               />
             </div>
           </div>

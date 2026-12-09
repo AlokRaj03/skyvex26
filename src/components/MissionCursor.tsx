@@ -50,14 +50,12 @@ export function MissionCursor() {
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
-    const reducedMotion = window.matchMedia(
+    const pointerViewportQuery = window.matchMedia(
+      "(min-width: 769px) and (any-pointer: fine)"
+    );
+    const reducedMotionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (!isFinePointer || reducedMotion) {
-      return;
-    }
+    );
 
     const rootEl = rootRef.current;
     const reticle = reticleRef.current;
@@ -70,8 +68,7 @@ export function MissionCursor() {
       return;
     }
 
-    document.body.classList.add("has-custom-cursor");
-
+    let isEnabled = false;
     let pointerX = window.innerWidth * 0.5;
     let pointerY = window.innerHeight * 0.5;
     let reticleX = pointerX;
@@ -80,73 +77,109 @@ export function MissionCursor() {
     let prevPointerY = pointerY;
     let hasMoved = false;
     let previewVisible = false;
+    let webglFailed = false;
     let activeMagneticEl: HTMLElement | null = null;
     let rafId = 0;
 
-    // Three.js liquid circular preview shader setup
+    // Lazy-initialized Three.js circular preview shader (mounted only on first media hover)
     let renderer: THREE.WebGLRenderer | null = null;
     let material: THREE.ShaderMaterial | null = null;
     let scene: THREE.Scene | null = null;
     let camera: THREE.OrthographicCamera | null = null;
+    let fallbackTex: THREE.CanvasTexture | null = null;
+    let planeGeom: THREE.PlaneGeometry | null = null;
     const textureCache = new Map<string, THREE.Texture>();
     let textureLoader: THREE.TextureLoader | null = null;
 
     function createFallbackTexture(): THREE.CanvasTexture {
       const c = document.createElement("canvas");
-      c.width = 256;
-      c.height = 256;
+      c.width = 128;
+      c.height = 128;
       const g = c.getContext("2d");
       if (g) {
-        const grad = g.createRadialGradient(170, 90, 20, 128, 128, 150);
+        const grad = g.createRadialGradient(85, 45, 10, 64, 64, 75);
         grad.addColorStop(0, "#2f7bff");
         grad.addColorStop(0.55, "#121945");
         grad.addColorStop(1, "#05060f");
         g.fillStyle = grad;
-        g.fillRect(0, 0, 256, 256);
+        g.fillRect(0, 0, 128, 128);
       }
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas: previewCanvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: "high-performance",
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(168, 168, false);
+    function ensurePreviewRenderer() {
+      if (renderer || webglFailed || !previewCanvas) return;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas: previewCanvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: "high-performance",
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(168, 168, false);
 
-      scene = new THREE.Scene();
-      camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 10);
-      camera.position.z = 1;
+        scene = new THREE.Scene();
+        camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 10);
+        camera.position.z = 1;
 
-      const fallbackTex = createFallbackTexture();
-      textureLoader = new THREE.TextureLoader();
+        fallbackTex = createFallbackTexture();
+        textureLoader = new THREE.TextureLoader();
 
-      material = new THREE.ShaderMaterial({
-        vertexShader: VERTEX_SHADER,
-        fragmentShader: FRAGMENT_SHADER,
-        uniforms: {
-          uTexture: { value: fallbackTex },
-          uTime: { value: 0 },
-          uVelocity: { value: new THREE.Vector2(0, 0) },
-          uHover: { value: 0 },
-        },
-      });
+        material = new THREE.ShaderMaterial({
+          vertexShader: VERTEX_SHADER,
+          fragmentShader: FRAGMENT_SHADER,
+          uniforms: {
+            uTexture: { value: fallbackTex },
+            uTime: { value: 0 },
+            uVelocity: { value: new THREE.Vector2(0, 0) },
+            uHover: { value: 0 },
+          },
+        });
 
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
-      scene.add(plane);
-    } catch {
-      renderer = null;
+        planeGeom = new THREE.PlaneGeometry(1, 1);
+        const plane = new THREE.Mesh(planeGeom, material);
+        scene.add(plane);
+      } catch {
+        webglFailed = true;
+        renderer = null;
+      }
+    }
+
+    function scheduleTick() {
+      if (isEnabled && !rafId && !document.hidden) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function clearDetachedMagnetic() {
+      if (activeMagneticEl && !activeMagneticEl.isConnected) {
+        gsap.killTweensOf(activeMagneticEl);
+        activeMagneticEl = null;
+        reticle?.classList.remove("is-locked", "is-hover", "is-pressed");
+      }
+    }
+
+    function revealAt(x: number, y: number) {
+      if (!isEnabled) return;
+      pointerX = x;
+      pointerY = y;
+      if (!hasMoved) {
+        hasMoved = true;
+        reticleX = pointerX;
+        reticleY = pointerY;
+      }
+      rootEl?.classList.add("is-visible");
+      scheduleTick();
     }
 
     function setPreviewImage(src: string, caption?: string) {
       if (labelEl) {
         labelEl.textContent = caption || "";
       }
+      ensurePreviewRenderer();
       if (!material || !textureLoader) return;
 
       const cached = textureCache.get(src);
@@ -192,6 +225,7 @@ export function MissionCursor() {
           ease: "power2.out",
         });
       }
+      scheduleTick();
     }
 
     function hidePreview() {
@@ -216,15 +250,9 @@ export function MissionCursor() {
     }
 
     function handlePointerMove(event: PointerEvent) {
-      if (event.pointerType !== "mouse") return;
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      if (!hasMoved) {
-        hasMoved = true;
-        reticleX = pointerX;
-        reticleY = pointerY;
-        rootEl?.classList.add("is-visible");
-      }
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+      revealAt(event.clientX, event.clientY);
 
       if (activeMagneticEl) {
         const rect = activeMagneticEl.getBoundingClientRect();
@@ -241,7 +269,17 @@ export function MissionCursor() {
       }
     }
 
-    function handlePointerOver(event: MouseEvent) {
+    function handlePointerEnter(event: PointerEvent) {
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+      revealAt(event.clientX, event.clientY);
+    }
+
+    function handlePointerOver(event: PointerEvent) {
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+      revealAt(event.clientX, event.clientY);
+
       const target = event.target as HTMLElement | null;
       if (!target) return;
 
@@ -277,7 +315,10 @@ export function MissionCursor() {
       }
     }
 
-    function handlePointerOut(event: MouseEvent) {
+    function handlePointerOut(event: PointerEvent) {
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+
       const target = event.target as HTMLElement | null;
       const related = event.relatedTarget as HTMLElement | null;
       if (!target) return;
@@ -298,7 +339,9 @@ export function MissionCursor() {
         reticle?.classList.remove("is-locked");
       }
 
-      const interactive = target.closest("a, button, [role='tab']");
+      const interactive = target.closest(
+        "a, button, [role='tab'], [data-preview-src]"
+      );
       if (interactive && (!related || !interactive.contains(related))) {
         reticle?.classList.remove("is-hover");
       }
@@ -313,15 +356,24 @@ export function MissionCursor() {
     }
 
     function handleWindowLeave() {
+      hasMoved = false;
       rootEl?.classList.remove("is-visible");
+      reticle?.classList.remove("is-hover", "is-locked", "is-pressed");
       hidePreview();
       if (activeMagneticEl) {
-        gsap.to(activeMagneticEl, { x: 0, y: 0, duration: 0.35 });
+        if (activeMagneticEl.isConnected) {
+          gsap.to(activeMagneticEl, { x: 0, y: 0, duration: 0.35 });
+        } else {
+          gsap.killTweensOf(activeMagneticEl);
+        }
         activeMagneticEl = null;
       }
     }
 
-    function handlePointerDown() {
+    function handlePointerDown(event: PointerEvent) {
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+      revealAt(event.clientX, event.clientY);
       reticle?.classList.add("is-pressed");
     }
 
@@ -329,9 +381,19 @@ export function MissionCursor() {
       reticle?.classList.remove("is-pressed");
     }
 
+    function handleVisibilityChange() {
+      if (!document.hidden && previewVisible && isEnabled) {
+        scheduleTick();
+      }
+    }
+
     function tick(time: number) {
-      reticleX += (pointerX - reticleX) * 0.19;
-      reticleY += (pointerY - reticleY) * 0.19;
+      rafId = 0;
+      if (!isEnabled || document.hidden) return;
+      clearDetachedMagnetic();
+
+      reticleX += (pointerX - reticleX) * 0.21;
+      reticleY += (pointerY - reticleY) * 0.21;
 
       const vx = Math.max(-1, Math.min(1, (pointerX - prevPointerX) * 0.04));
       const vy = Math.max(-1, Math.min(1, (pointerY - prevPointerY) * 0.04));
@@ -356,30 +418,79 @@ export function MissionCursor() {
         renderer.render(scene, camera);
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      const settled =
+        Math.abs(pointerX - reticleX) < 0.08 &&
+        Math.abs(pointerY - reticleY) < 0.08;
+      if (!settled || previewVisible) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     }
 
-    rafId = window.requestAnimationFrame(tick);
+    function enableCursor() {
+      if (isEnabled) return;
+      isEnabled = true;
+      document.body.classList.add("has-custom-cursor");
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      document.documentElement.addEventListener(
+        "pointerenter",
+        handlePointerEnter,
+        { passive: true }
+      );
+      document.addEventListener("pointerover", handlePointerOver);
+      document.addEventListener("pointerout", handlePointerOut);
+      document.addEventListener("mouseleave", handleWindowLeave);
+      window.addEventListener("blur", handleWindowLeave);
+      window.addEventListener("pointerdown", handlePointerDown);
+      window.addEventListener("pointerup", handlePointerUp);
+      window.addEventListener("pointercancel", handlePointerUp);
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
 
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    document.addEventListener("mouseover", handlePointerOver);
-    document.addEventListener("mouseout", handlePointerOut);
-    document.addEventListener("mouseleave", handleWindowLeave);
-    window.addEventListener("pointerdown", handlePointerDown);
-    window.addEventListener("pointerup", handlePointerUp);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
+    function disableCursor() {
+      if (!isEnabled) return;
+      isEnabled = false;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      handleWindowLeave();
       document.body.classList.remove("has-custom-cursor");
       window.removeEventListener("pointermove", handlePointerMove);
-      document.removeEventListener("mouseover", handlePointerOver);
-      document.removeEventListener("mouseout", handlePointerOut);
+      document.documentElement.removeEventListener(
+        "pointerenter",
+        handlePointerEnter
+      );
+      document.removeEventListener("pointerover", handlePointerOver);
+      document.removeEventListener("pointerout", handlePointerOut);
       document.removeEventListener("mouseleave", handleWindowLeave);
+      window.removeEventListener("blur", handleWindowLeave);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    }
+
+    function syncEnabledState() {
+      if (pointerViewportQuery.matches && !reducedMotionQuery.matches) {
+        enableCursor();
+      } else {
+        disableCursor();
+      }
+    }
+
+    syncEnabledState();
+    pointerViewportQuery.addEventListener("change", syncEnabledState);
+    reducedMotionQuery.addEventListener("change", syncEnabledState);
+
+    return () => {
+      pointerViewportQuery.removeEventListener("change", syncEnabledState);
+      reducedMotionQuery.removeEventListener("change", syncEnabledState);
+      disableCursor();
 
       textureCache.forEach((tex) => tex.dispose());
       textureCache.clear();
+      fallbackTex?.dispose();
+      planeGeom?.dispose();
       material?.dispose();
       renderer?.dispose();
     };

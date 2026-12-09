@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const VENUE_SLIDES = [
   {
-    src: "/assets/tit-main-building.png",
+    src: "/assets/tit-main-building.webp",
     alt: "Technocrats Institute of Technology main campus building in Bhopal",
   },
   {
-    src: "/assets/tit-campus.jpeg",
+    src: "/assets/tit-campus.webp",
     alt: "Aerial view of the TIT Bhopal campus",
   },
   {
@@ -20,20 +20,45 @@ const VENUE_SLIDES = [
 export function VenueCarousel() {
   const [slideIndex, setSlideIndex] = useState(0);
   const timerRef = useRef<number>(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const visibleRef = useRef(true);
+
+  const stopCarousel = useCallback(() => {
+    window.clearInterval(timerRef.current);
+    timerRef.current = 0;
+  }, []);
 
   const startCarousel = useCallback(() => {
     window.clearInterval(timerRef.current);
+    if (!visibleRef.current || document.hidden) return;
     timerRef.current = window.setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % VENUE_SLIDES.length);
     }, 3500);
   }, []);
 
   useEffect(() => {
+    const el = containerRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (el) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          visibleRef.current = Boolean(entries[0]?.isIntersecting);
+          if (visibleRef.current && !document.hidden) {
+            startCarousel();
+          } else {
+            stopCarousel();
+          }
+        },
+        { rootMargin: "120px" }
+      );
+      observer.observe(el);
+    }
+
     startCarousel();
 
     function handleVisibility() {
-      if (document.hidden) {
-        window.clearInterval(timerRef.current);
+      if (document.hidden || !visibleRef.current) {
+        stopCarousel();
       } else {
         startCarousel();
       }
@@ -41,10 +66,11 @@ export function VenueCarousel() {
 
     document.addEventListener("visibilitychange", handleVisibility);
     return () => {
-      window.clearInterval(timerRef.current);
+      stopCarousel();
+      observer?.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [startCarousel]);
+  }, [startCarousel, stopCarousel]);
 
   function selectSlide(nextIndex: number) {
     setSlideIndex((nextIndex + VENUE_SLIDES.length) % VENUE_SLIDES.length);
@@ -52,7 +78,7 @@ export function VenueCarousel() {
   }
 
   return (
-    <div className="venue-left">
+    <div ref={containerRef} className="venue-left">
       <figure
         className="venue-photo-card"
         aria-label="TIT campus image carousel"
@@ -67,6 +93,8 @@ export function VenueCarousel() {
                 }
                 src={slide.src}
                 alt={slide.alt}
+                loading="lazy"
+                decoding="async"
               />
             ))}
           </div>
