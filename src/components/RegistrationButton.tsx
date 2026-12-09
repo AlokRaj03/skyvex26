@@ -2,15 +2,17 @@ import { SKYVEX_DATA } from "@/data/event";
 
 interface RegistrationButtonProps {
   label?: string;
+  className?: string;
 }
 
 export function RegistrationButton({
-  label = "Register Now",
+  label = "Register now \u2197",
+  className = "btn-primary",
 }: RegistrationButtonProps) {
   if (SKYVEX_DATA.unstopEventUrl) {
     return (
       <a
-        className="button"
+        className={className}
         href={SKYVEX_DATA.unstopEventUrl}
         target="_blank"
         rel="noopener noreferrer"
@@ -21,7 +23,7 @@ export function RegistrationButton({
   }
 
   return (
-    <span className="button registration-pending" aria-disabled="true">
+    <span className={`${className} registration-pending`} aria-disabled="true">
       Registration Opening Soon
     </span>
   );

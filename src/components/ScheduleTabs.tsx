@@ -38,8 +38,12 @@ export function ScheduleTabs() {
   }
 
   return (
-    <>
-      <div className="tabs" role="tablist" aria-label="On-campus schedule">
+    <div className="schedule-panel">
+      <div
+        className="schedule-tabs"
+        role="tablist"
+        aria-label="On-campus schedule"
+      >
         {SCHEDULE_TABS.map((tab, index) => {
           const isActive = activeTab === tab.id;
           return (
@@ -49,6 +53,7 @@ export function ScheduleTabs() {
                 tabRefs.current[index] = el;
               }}
               id={`tab-${tab.id}`}
+              className="schedule-tab-btn"
               type="button"
               role="tab"
               aria-selected={isActive}
@@ -68,14 +73,24 @@ export function ScheduleTabs() {
         <div
           key={tab.id}
           id={`panel-${tab.id}`}
-          className="tab-panel"
+          className="schedule-tab-panel"
           role="tabpanel"
           aria-labelledby={`tab-${tab.id}`}
           hidden={activeTab !== tab.id}
         >
+          <h3>{tab.label}</h3>
           <p id={`${tab.id}-copy`}>{tab.copy}</p>
+          <div className="milestone-divider" aria-hidden="true" />
+          <p className="schedule-ref-label">ORGANIZER REFERENCE VALUES</p>
+          <p className="schedule-ref-values">
+            Public deployment · 6:00 AM &nbsp;&nbsp; / &nbsp;&nbsp; Code freeze
+            · 10:30 AM
+          </p>
+          <p className="schedule-ref-note">
+            Final day; exact revised times await confirmation.
+          </p>
         </div>
       ))}
-    </>
+    </div>
   );
 }

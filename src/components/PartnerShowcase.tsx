@@ -1,114 +1,13 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { SKYVEX_PARTNERS, type Partner } from "@/data/partners";
+import { SKYVEX_DATA } from "@/data/event";
+import { SKYVEX_PARTNERS } from "@/data/partners";
 
-function MarqueeGroup({
-  partners,
-  hidden = false,
-  groupRef,
-}: {
-  partners: Partner[];
-  hidden?: boolean;
-  groupRef?: React.RefObject<HTMLDivElement | null>;
-}) {
-  return (
-    <div
-      ref={groupRef}
-      className="partner-marquee-group"
-      role="list"
-      aria-hidden={hidden ? "true" : undefined}
-    >
-      {partners.map((partner, index) => (
-        <div
-          key={`${partner.id}-${index}`}
-          className="partner-marquee-item"
-          role="listitem"
-        >
-          {partner.logo ? (
-            <img
-              src={partner.logo}
-              alt={hidden ? "" : partner.name}
-            />
-          ) : (
-            <span className="partner-text-mark">{partner.name}</span>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
+const MARQUEE_WORDS = ["UNSTOP", "CODING THINKER", "UNSTOP", "CODING THINKER"];
 
 export function PartnerShowcase() {
-  const featuredPartners = useMemo(
-    () =>
-      SKYVEX_PARTNERS.filter((partner) => partner.featured).sort(
-        (a, b) => a.order - b.order
-      ),
-    []
-  );
-
-  const sectionRef = useRef<HTMLElement>(null);
-  const marqueeRef = useRef<HTMLDivElement>(null);
-  const filledGroupRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const touchTriggerRef = useRef<HTMLButtonElement>(null);
-
-  const [repeatCount, setRepeatCount] = useState(2);
-  const [marqueeDuration, setMarqueeDuration] = useState("42s");
-  const [isActive, setIsActive] = useState(false);
-  const [overlayOpen, setOverlayOpen] = useState(false);
-
-  const repeatedPartners = useMemo(
-    () => Array.from({ length: repeatCount }, () => featuredPartners).flat(),
-    [repeatCount, featuredPartners]
-  );
-
-  useEffect(() => {
-    const marquee = marqueeRef.current;
-    if (!marquee || featuredPartners.length === 0) return;
-
-    function updateRepeatCount() {
-      if (!marquee) return;
-      const marqueeWidth = Math.max(
-        marquee.clientWidth,
-        window.innerWidth * 0.9
-      );
-      const itemsPerGroup = Math.max(
-        1,
-        Math.ceil((marqueeWidth * 1.3) / (220 * featuredPartners.length))
-      );
-      setRepeatCount(itemsPerGroup);
-    }
-
-    updateRepeatCount();
-
-    let resizeTimer = 0;
-    function handleResize() {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(updateRepeatCount, 120);
-    }
-
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.clearTimeout(resizeTimer);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [featuredPartners]);
-
-  useEffect(() => {
-    const filledGroup = filledGroupRef.current;
-    if (!filledGroup) return;
-    const duration = Math.max(25, Math.round(filledGroup.scrollWidth / 45));
-    setMarqueeDuration(`${duration}s`);
-  }, [repeatedPartners]);
-
-  useEffect(() => {
-    const overlay = overlayRef.current;
-    if (!overlay) return;
-    overlay.inert = !overlayOpen;
-  }, [overlayOpen]);
+  const featuredPartners = SKYVEX_PARTNERS.filter(
+    (partner) => partner.featured
+  ).sort((a, b) => a.order - b.order);
 
   if (featuredPartners.length === 0) {
     return null;
@@ -116,99 +15,86 @@ export function PartnerShowcase() {
 
   return (
     <section
-      ref={sectionRef}
       id="partners-showcase"
-      className={
-        isActive ? "section partner-showcase is-active" : "section partner-showcase"
-      }
-      tabIndex={0}
+      className="band-midnight"
       aria-labelledby="partners-showcase-title"
-      onPointerEnter={() => setOverlayOpen(true)}
-      onPointerLeave={() => {
-        const showcase = sectionRef.current;
-        if (isActive || showcase?.contains(document.activeElement)) return;
-        setOverlayOpen(false);
-      }}
-      onFocus={() => setOverlayOpen(true)}
-      onBlur={(event) => {
-        const showcase = sectionRef.current;
-        if (showcase?.contains(event.relatedTarget as Node | null)) return;
-        if (isActive) return;
-        if (
-          window.matchMedia("(hover: hover)").matches &&
-          showcase?.matches(":hover")
-        ) {
-          return;
-        }
-        setOverlayOpen(false);
-      }}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape" || !isActive) return;
-        setIsActive(false);
-        setOverlayOpen(false);
-        touchTriggerRef.current?.focus();
-      }}
     >
-      <div className="section-heading">
-        <p className="kicker">Partners &amp; Sponsors</p>
-        <h2 id="partners-showcase-title">
-          The people
-          <br />
-          <em>behind SKYVEX.</em>
-        </h2>
-      </div>
-      <p className="partner-showcase-intro">
-        Meet the organizations powering innovation at SKYVEX &apos;26.
-      </p>
-      <div className="partner-marquee" aria-label="Featured SKYVEX '26 partners">
-        <div
-          ref={marqueeRef}
-          className="partner-marquee-track"
-          data-partner-marquee
-          aria-hidden="true"
-          style={
-            {
-              "--partner-marquee-duration": marqueeDuration,
-            } as React.CSSProperties
-          }
-        >
-          <MarqueeGroup
-            partners={repeatedPartners}
-            groupRef={filledGroupRef}
-          />
-          <MarqueeGroup partners={repeatedPartners} hidden />
+      <div className="section-container">
+        <div className="mission-chapter">
+          <span className="beacon-dot" aria-hidden="true" />
+          <p>09 &nbsp; / &nbsp; GROUND CONTROL</p>
         </div>
-      </div>
-      <p className="sr-only" data-featured-partner-names>
-        {`Featured partners: ${featuredPartners.map((p) => p.name).join(", ")}.`}
-      </p>
-      <button
-        ref={touchTriggerRef}
-        className="partner-touch-trigger"
-        type="button"
-        aria-expanded={isActive}
-        aria-controls="partners-overlay"
-        onClick={() => {
-          const nextActive = !isActive;
-          setIsActive(nextActive);
-          setOverlayOpen(nextActive);
-          if (!nextActive) touchTriggerRef.current?.blur();
-        }}
-      >
-        Tap to explore partners <span aria-hidden="true">↓</span>
-      </button>
-      <div
-        ref={overlayRef}
-        className="partner-showcase-overlay"
-        id="partners-overlay"
-        aria-hidden={!overlayOpen}
-      >
-        <div className="partner-overlay-content">
-          <p className="kicker">SKYVEX &apos;26 · In good company</p>
-          <h3>Meet Our Amazing Partners</h3>
-          <p>Discover the organizations powering innovation at SKYVEX &apos;26.</p>
-          <Link className="partner-explore-button" href="/partners">
-            Explore All Partners <span aria-hidden="true">→</span>
+
+        <div className="section-heading-stack">
+          <p className="section-kicker">PARTNERS &amp; SPONSORS</p>
+          <h2 id="partners-showcase-title" className="display-h2">
+            The people behind SKYVEX.
+          </h2>
+          <p className="section-intro-copy">
+            Meet the organizations powering innovation at SKYVEX &rsquo;26.
+          </p>
+        </div>
+
+        <div className="partners-cards-grid">
+          <Link className="partner-highlight-card" href="/partners">
+            <div className="partner-lockup">
+              <img
+                className="partner-lockup-logo"
+                src="/figma/a98cc.png"
+                alt="Coding Thinker"
+              />
+              <div className="partner-lockup-text">
+                <p className="partner-lockup-name">Coding Thinker</p>
+                <p className="partner-role-label">OFFICIAL PRIZE PARTNER</p>
+              </div>
+            </div>
+          </Link>
+
+          <a
+            className="partner-highlight-card"
+            href={
+              SKYVEX_DATA.unstopEventUrl ||
+              "https://unstop.com"
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div className="partner-lockup-text">
+              <p className="partner-unstop-name">Unstop</p>
+              <p className="partner-role-label">
+                OFFICIAL REGISTRATION PLATFORM
+              </p>
+            </div>
+          </a>
+        </div>
+
+        <div
+          className="partner-marquee-strip"
+          aria-label="Featured SKYVEX '26 partners"
+        >
+          <div className="partner-marquee-track-mission" aria-hidden="true">
+            {[0, 1].map((dupIndex) => (
+              <div key={dupIndex} className="partner-marquee-group-mission">
+                {MARQUEE_WORDS.map((word, index) => (
+                  <span
+                    key={`${dupIndex}-${index}`}
+                    style={{ display: "inline-flex", alignItems: "center", gap: "120px" }}
+                  >
+                    <span className="partner-marquee-word">{word}</span>
+                    <span className="partner-marquee-star">&#10022;</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p className="sr-only" data-featured-partner-names>
+            {`Featured partners: ${featuredPartners.map((p) => p.name).join(", ")}.`}
+          </p>
+        </div>
+
+        <div className="partners-explore-row">
+          <Link className="btn-secondary" href="/partners">
+            Explore all partners <span aria-hidden="true">&#8599;</span>
           </Link>
         </div>
       </div>

@@ -1,8 +1,8 @@
 .people-preview-section {
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 75% 38%, rgba(212, 255, 58, .055), transparent 38%),
-    #0b0b0a;
+    radial-gradient(ellipse at 75% 38%, rgba(47, 123, 255, .08), transparent 42%),
+    #0b1030;
 }
 
 .people-carousel-shell {
@@ -30,9 +30,9 @@
   min-width: 0;
   flex: 0 0 calc((100% - 54px) / 4);
   overflow: hidden;
-  border: 1px solid rgba(242, 240, 233, .14);
-  border-radius: 18px;
-  background: linear-gradient(155deg, #1a1a17, #11110f);
+  border: 1px solid var(--color-line, #313d74);
+  border-radius: 24px;
+  background: linear-gradient(155deg, #121945, #0b1030);
   scroll-snap-align: start;
 }
 
@@ -41,8 +41,8 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 30%, rgba(212, 255, 58, .11), transparent 38%),
-    #171715;
+    radial-gradient(circle at 50% 30%, rgba(47, 123, 255, .14), transparent 42%),
+    #0b1030;
 }
 
 .people-card-photo img {
@@ -110,18 +110,13 @@
   min-height: 180px;
   place-items: center;
   margin: 0;
-  border: 1px solid rgba(212, 255, 58, .42);
-  border-radius: 18px;
-  background:
-    linear-gradient(rgba(242, 240, 233, .025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(242, 240, 233, .025) 1px, transparent 1px),
-    #12120f;
-  background-size: 32px 32px;
-  color: var(--lime);
-  font: 800 clamp(1rem, 2vw, 1.25rem) var(--mono);
-  letter-spacing: .08em;
+  border: 1px solid var(--color-line, #313d74);
+  border-radius: 24px;
+  background: #121945;
+  color: var(--color-paper, #f4f6ff);
+  font: 700 clamp(1.1rem, 2vw, 1.4rem) var(--font-title, "Space Grotesk", sans-serif);
+  letter-spacing: -.03em;
   text-align: center;
-  text-transform: uppercase;
 }
 
 .people-announcement {
@@ -143,10 +138,10 @@
 .people-carousel-arrow {
   width: 46px;
   height: 46px;
-  border: 1px solid rgba(212, 255, 58, .65);
+  border: 1px solid var(--color-line, #313d74);
   border-radius: 50%;
-  background: #171715;
-  color: var(--lime);
+  background: #121945;
+  color: var(--color-amber, #ff8a3d);
   cursor: pointer;
   font: 700 1rem var(--mono);
   transition: background-color .2s ease, color .2s ease;
@@ -200,8 +195,8 @@
   isolation: isolate;
   min-height: 55vh;
   background:
-    radial-gradient(ellipse at 75% 35%, rgba(212, 255, 58, .07), transparent 38%),
-    #0b0b0a;
+    radial-gradient(ellipse at 75% 35%, rgba(47, 123, 255, .1), transparent 40%),
+    #05060f;
 }
 
 .people-judges-section::before {
@@ -210,8 +205,8 @@
   z-index: -1;
   content: "";
   background-image:
-    linear-gradient(rgba(242, 240, 233, .035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(242, 240, 233, .035) 1px, transparent 1px);
+    linear-gradient(rgba(49, 61, 116, .25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(49, 61, 116, .25) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse at 72% 45%, #000 0, transparent 78%);
 }
@@ -229,8 +224,22 @@
 }
 
 .people-judges-section .people-roster-heading .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 18px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .77px;
+  text-transform: uppercase;
   color: var(--muted);
+}
+
+.people-judges-section .people-roster-heading .eyebrow span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2f7bff;
 }
 
 .people-roster-section {
@@ -239,7 +248,7 @@
 }
 
 .people-roster-section:not(.people-judges-section) {
-  background: #11110f;
+  background: #0b1030;
 }
 
 .people-roster-heading {
@@ -247,7 +256,7 @@
   margin: 0 auto 38px;
 }
 
-.people-roster-heading .kicker {
+.people-roster-heading .section-kicker {
   margin-bottom: 18px;
   color: var(--lime);
 }

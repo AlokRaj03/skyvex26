@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0D0D0D",
+  themeColor: "#05060F",
 };
 
 export default function CoreTeamPage() {
@@ -22,10 +22,12 @@ export default function CoreTeamPage() {
       </a>
 
       <header className="site-header team-header">
-        <BrandLogo href="/" />
-        <Link className="team-return" href="/">
-          Back to event <span aria-hidden="true">↗</span>
-        </Link>
+        <div className="site-header-inner">
+          <BrandLogo href="/" />
+          <Link className="team-return" href="/">
+            Back to event <span aria-hidden="true">&#8599;</span>
+          </Link>
+        </div>
       </header>
 
       <CoreTeamExperience />

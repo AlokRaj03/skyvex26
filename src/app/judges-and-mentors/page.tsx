@@ -27,10 +27,12 @@ export default function JudgesAndMentorsPage() {
       </a>
 
       <header className="site-header people-directory-header">
-        <BrandLogo href="/" />
-        <Link className="people-back-link" href="/">
-          Back to event <span aria-hidden="true">↗</span>
-        </Link>
+        <div className="site-header-inner">
+          <BrandLogo href="/" />
+          <Link className="people-back-link" href="/">
+            Back to event <span aria-hidden="true">&#8599;</span>
+          </Link>
+        </div>
       </header>
 
       <main id="main">
@@ -70,7 +72,7 @@ export default function JudgesAndMentorsPage() {
           aria-labelledby="mentors-title"
         >
           <div className="people-roster-heading">
-            <p className="kicker">02 / Builders &amp; guides</p>
+            <p className="section-kicker">02 / Builders &amp; guides</p>
             <h2 id="mentors-title">Our Mentors</h2>
             <p className="people-roster-intro">
               Meet the builders and guides who will share practical guidance

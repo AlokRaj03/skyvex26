@@ -21,10 +21,12 @@ export default function PartnersPage() {
       </a>
 
       <header className="site-header partners-header">
-        <BrandLogo href="/" />
-        <Link className="partners-back" href="/#partners-showcase">
-          Back to event <span aria-hidden="true">↗</span>
-        </Link>
+        <div className="site-header-inner">
+          <BrandLogo href="/" />
+          <Link className="partners-back" href="/#partners-showcase">
+            Back to event <span aria-hidden="true">&#8599;</span>
+          </Link>
+        </div>
       </header>
 
       <main id="main" className="partners-directory">
@@ -32,7 +34,7 @@ export default function PartnersPage() {
           className="partners-page-hero"
           aria-labelledby="partners-page-title"
         >
-          <p className="kicker">SKYVEX &apos;26 · In good company</p>
+          <p className="section-kicker">SKYVEX &rsquo;26 · In good company</p>
           <h1 id="partners-page-title">
             Meet Our
             <br />
@@ -117,7 +119,7 @@ export default function PartnersPage() {
         </div>
 
         <section className="partners-contact">
-          <p className="kicker">Grow with us</p>
+          <p className="section-kicker">Grow with us</p>
           <h2>Interested in partnering?</h2>
           <a
             className="partner-explore-button"

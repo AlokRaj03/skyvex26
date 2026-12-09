@@ -1,15 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-interface Particle {
-  x: number;
-  y: number;
-  targetX: number;
-  targetY: number;
-  radius: number;
-  phase: number;
-}
+import { AstronautFigure } from "@/components/AstronautFigure";
 
 interface RegionSnapshot {
   region: HTMLElement;
@@ -20,28 +12,18 @@ interface RegionSnapshot {
 export function OpeningIntro() {
   const [removed, setRemoved] = useState(false);
   const introRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const skipButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     const intro = introRef.current;
-    const canvas = canvasRef.current;
     const skipButton = skipButtonRef.current;
 
     if (
       !root.classList.contains("opening-intro-pending") ||
       !intro ||
-      !canvas ||
       !skipButton
     ) {
-      return;
-    }
-
-    const context = canvas.getContext("2d");
-    if (!context) {
-      root.classList.remove("opening-intro-pending");
-      setRemoved(true);
       return;
     }
 
@@ -49,7 +31,6 @@ export function OpeningIntro() {
     const motionPreference = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     );
-    const mobileViewport = window.matchMedia("(max-width: 700px)");
     const protectedRegions = [
       ...document.querySelectorAll<HTMLElement>(
         ".skip-link, .site-header, #main, .site-footer"
@@ -63,129 +44,12 @@ export function OpeningIntro() {
       })
     );
 
-    let mobile = mobileViewport.matches;
-    let particleCount = mobile ? 32 : 88;
-    const animationDuration = 4000;
-    const dissolveDuration = 500;
-    const introStart = performance.now();
-    const symbolPaths = [
-      ...intro.querySelectorAll<SVGGeometryElement>(".opening-symbol-path"),
-    ];
-    let particles: Particle[] = [];
-    let canvasWidth = 0;
-    let canvasHeight = 0;
-    let animationFrame = 0;
+    const autoCloseDelay = 2500;
+    const dissolveDuration = 450;
     let dissolveTimer = 0;
     let closeTimer = 0;
     let closing = false;
     let cleanedUp = false;
-
-    function getTargetPoints() {
-      const totalLength = symbolPaths.reduce(
-        (sum, path) => sum + path.getTotalLength(),
-        0
-      );
-      const symbolWidth = Math.min(
-        mobile ? 220 : 280,
-        canvasWidth * (mobile ? 0.48 : 0.26),
-        canvasHeight * 0.35
-      );
-
-      return Array.from({ length: particleCount }, (_, index) => {
-        let distance = ((index + 0.5) / particleCount) * totalLength;
-        let path = symbolPaths[0];
-        for (const candidate of symbolPaths) {
-          const pathLength = candidate.getTotalLength();
-          if (distance <= pathLength) {
-            path = candidate;
-            break;
-          }
-          distance -= pathLength;
-        }
-
-        const point = path.getPointAtLength(distance);
-        return {
-          x: canvasWidth / 2 + (point.x / 56 - 0.5) * symbolWidth,
-          y:
-            canvasHeight * 0.42 +
-            (point.y / 50 - 0.5) * symbolWidth * (50 / 56),
-        };
-      });
-    }
-
-    function resizeCanvas() {
-      if (!canvas || !context) return;
-      const nowMobile = mobileViewport.matches;
-      if (nowMobile !== mobile) {
-        mobile = nowMobile;
-        particleCount = mobile ? 32 : 88;
-        particles = [];
-      }
-
-      const pixelRatio = Math.min(
-        window.devicePixelRatio || 1,
-        mobile ? 1.5 : 2
-      );
-      canvasWidth = window.innerWidth;
-      canvasHeight = window.innerHeight;
-      canvas.width = Math.round(canvasWidth * pixelRatio);
-      canvas.height = Math.round(canvasHeight * pixelRatio);
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-      const targets = getTargetPoints();
-      if (particles.length === 0) {
-        particles = targets.map((target) => ({
-          x: Math.random() * canvasWidth,
-          y: Math.random() * canvasHeight,
-          targetX: target.x,
-          targetY: target.y,
-          radius: Math.random() * (mobile ? 1.4 : 1.8) + 1,
-          phase: Math.random() * Math.PI * 2,
-        }));
-        return;
-      }
-
-      particles.forEach((particle, index) => {
-        particle.targetX = targets[index].x;
-        particle.targetY = targets[index].y;
-      });
-    }
-
-    function drawParticles(now: number) {
-      if (!context) return;
-      const elapsed = now - introStart;
-      const gatherProgress = Math.min(1, elapsed / 2000);
-      const easedProgress =
-        gatherProgress * gatherProgress * (3 - 2 * gatherProgress);
-      context.clearRect(0, 0, canvasWidth, canvasHeight);
-      context.fillStyle = "#D4FF3A";
-      context.shadowColor = "#D4FF3A";
-      context.shadowBlur = mobile ? 0 : 12;
-
-      particles.forEach((particle) => {
-        const drift = (1 - easedProgress) * 5;
-        const x =
-          particle.x +
-          (particle.targetX - particle.x) * easedProgress +
-          Math.sin(now * 0.002 + particle.phase) * drift;
-        const y =
-          particle.y +
-          (particle.targetY - particle.y) * easedProgress +
-          Math.cos(now * 0.002 + particle.phase) * drift;
-        const pulse = 0.82 + Math.sin(now * 0.004 + particle.phase) * 0.18;
-
-        context.globalAlpha = 0.62 + easedProgress * 0.38;
-        context.beginPath();
-        context.arc(x, y, particle.radius * pulse, 0, Math.PI * 2);
-        context.fill();
-      });
-
-      context.globalAlpha = 1;
-      context.shadowBlur = 0;
-      if (!closing && !cleanedUp) {
-        animationFrame = window.requestAnimationFrame(drawParticles);
-      }
-    }
 
     function restoreRegionsAndBody() {
       document.body.classList.remove("opening-intro-playing");
@@ -197,7 +61,6 @@ export function OpeningIntro() {
     }
 
     function detachListeners() {
-      window.removeEventListener("resize", resizeCanvas);
       document.removeEventListener("keydown", handleKeydown);
       motionPreference.removeEventListener("change", handleMotionPreference);
       window.removeEventListener("pagehide", handlePageHide);
@@ -220,12 +83,11 @@ export function OpeningIntro() {
       if (closing || cleanedUp) return;
       closing = true;
       window.clearTimeout(dissolveTimer);
-      window.cancelAnimationFrame(animationFrame);
       intro?.classList.add("is-leaving");
       if (skip) intro?.classList.add("skip-requested");
       closeTimer = window.setTimeout(
         () => restorePage(true),
-        skip ? 260 : dissolveDuration
+        skip ? 240 : dissolveDuration
       );
     }
 
@@ -243,26 +105,26 @@ export function OpeningIntro() {
 
     function handlePageHide() {
       window.clearTimeout(closeTimer);
-      window.cancelAnimationFrame(animationFrame);
       if (!closing) restorePage(false);
+    }
+
+    if (motionPreference.matches) {
+      restorePage(false);
+      return;
     }
 
     protectedRegions.forEach((region) => {
       region.inert = true;
       region.setAttribute("aria-hidden", "true");
     });
+
     intro.setAttribute("aria-hidden", "false");
     intro.classList.add("is-running");
     document.body.classList.add("opening-intro-playing");
-    resizeCanvas();
-    animationFrame = window.requestAnimationFrame(drawParticles);
-    dissolveTimer = window.setTimeout(
-      () => closeIntro(),
-      animationDuration - dissolveDuration
-    );
+    dissolveTimer = window.setTimeout(() => closeIntro(false), autoCloseDelay);
+
     skipButton.addEventListener("click", handleSkipClick);
     document.addEventListener("keydown", handleKeydown);
-    window.addEventListener("resize", resizeCanvas);
     motionPreference.addEventListener("change", handleMotionPreference);
     skipButton.focus({ preventScroll: true });
     window.addEventListener("pagehide", handlePageHide, { once: true });
@@ -271,7 +133,6 @@ export function OpeningIntro() {
       cleanedUp = true;
       window.clearTimeout(dissolveTimer);
       window.clearTimeout(closeTimer);
-      window.cancelAnimationFrame(animationFrame);
       detachListeners();
       intro.setAttribute("aria-hidden", "true");
       intro.classList.remove("is-running", "is-leaving", "skip-requested");
@@ -291,41 +152,42 @@ export function OpeningIntro() {
       aria-labelledby="opening-title"
       aria-hidden="true"
     >
-      <canvas
-        ref={canvasRef}
-        className="opening-particles"
-        id="opening-particles"
-        aria-hidden="true"
-      />
-      <svg
-        className="opening-symbol-source"
-        viewBox="0 0 56 50"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          className="opening-symbol-path"
-          d="M27 7C20 2 9 3 5 10 1 17 7 20 17 22c11 2 14 7 9 14-5 8-17 9-24 3"
-        />
-        <path
-          className="opening-symbol-path"
-          d="M34 8 53 42M53 8 34 42"
-        />
-      </svg>
-      <div className="opening-copy">
-        <p className="opening-wordmark" id="opening-title">
-          SKYVEX &apos;26
-        </p>
-        <p className="opening-descriptor">National Startup Hackathon</p>
+      <div className="opening-intro-frame">
+        <p className="opening-intro-kicker">SKYVEX &rsquo;26 / MISSION INTRO</p>
+
+        <div className="opening-copy">
+          <div className="opening-reveal-mask">
+            <p className="opening-wordmark" id="opening-title">
+              SKYVEX &rsquo;26
+            </p>
+          </div>
+          <div className="opening-reveal-mask">
+            <p className="opening-descriptor">National Startup Hackathon</p>
+          </div>
+        </div>
+
+        <div className="opening-stage-preview" aria-hidden="true">
+          <img
+            className="earth-horizon-img"
+            src="/figma/be594.svg"
+            alt=""
+          />
+          <div className="opening-stage-astro">
+            <AstronautFigure />
+          </div>
+        </div>
+
+        <div className="opening-intro-controls">
+          <button
+            ref={skipButtonRef}
+            className="opening-skip"
+            id="opening-skip"
+            type="button"
+          >
+            Skip intro <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
       </div>
-      <button
-        ref={skipButtonRef}
-        className="opening-skip"
-        id="opening-skip"
-        type="button"
-      >
-        Skip Intro <span aria-hidden="true">→</span>
-      </button>
     </div>
   );
 }

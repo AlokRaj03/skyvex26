@@ -1,16 +1,228 @@
 import Link from "next/link";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { HeroStage } from "@/components/HeroStage";
 import { OpeningIntro } from "@/components/OpeningIntro";
+import { OrbitalPlanet } from "@/components/OrbitalPlanet";
 import { PartnerShowcase } from "@/components/PartnerShowcase";
 import { PeopleCarousel } from "@/components/PeopleCarousel";
 import { RegistrationButton } from "@/components/RegistrationButton";
 import { ScheduleTabs } from "@/components/ScheduleTabs";
+import { SessionsAccordion } from "@/components/SessionsAccordion";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { VenueCarousel } from "@/components/VenueCarousel";
 import { SKYVEX_DATA } from "@/data/event";
 import { SKYVEX_PARTNERS } from "@/data/partners";
+import { SKYVEX_PEOPLE } from "@/data/people";
 import "@/styles/people.css";
+
+const ABOUT_STAGES = [
+  {
+    num: "01",
+    title: "Online ideation",
+    description:
+      "Choose a theme, identify a target user, validate the problem, and submit the idea.",
+    sphereSrc: "/figma/dec4d.svg",
+    bandsSrc: "/figma/ac6cf.svg",
+    ringSrc: "/figma/47203.svg",
+  },
+  {
+    num: "02",
+    title: "Online founder bootcamp",
+    description:
+      "Shortlisted teams learn how to scope, deploy, and pitch an MVP.",
+    sphereSrc: "/figma/41484.svg",
+    bandsSrc: "/figma/62270.svg",
+    ringSrc: "/figma/05a68.svg",
+  },
+  {
+    num: "03",
+    title: "On-campus MVP build",
+    description:
+      "Build and deploy the product during a 24-hour sprint with mentors.",
+    sphereSrc: "/figma/9b8cd.svg",
+    bandsSrc: "/figma/b5a3b.svg",
+    ringSrc: "/figma/47203.svg",
+  },
+  {
+    num: "04",
+    title: "Expo and pitch",
+    description:
+      "Demonstrate the product to judges. The top 10 teams advance to the final pitch.",
+    sphereSrc: "/figma/00c7a.svg",
+    bandsSrc: "/figma/245e2.svg",
+    ringSrc: "/figma/05a68.svg",
+  },
+  {
+    num: "05",
+    title: "Launch phase",
+    description:
+      "Selected teams receive further mentoring and a Demo Day opportunity at TIT. Dates will be announced.",
+    optional: true,
+    sphereSrc: "/figma/fc3cd.svg",
+    bandsSrc: "/figma/c83f7.svg",
+    ringSrc: "/figma/47203.svg",
+  },
+] as const;
+
+const TRACK_VISUALS = [
+  {
+    sphereSrc: "/figma/89bf5.svg",
+    bandsSrc: "/figma/ac0b2.svg",
+    ringSrc: "/figma/61470.svg",
+    iconSrc: "/figma/38513.svg",
+    featured: true,
+  },
+  {
+    sphereSrc: "/figma/2d734.svg",
+    bandsSrc: "/figma/95140.svg",
+    ringSrc: "/figma/4b055.svg",
+    iconSrc: "/figma/f4218.svg",
+    featured: false,
+  },
+  {
+    sphereSrc: "/figma/f3d9a.svg",
+    bandsSrc: "/figma/18225.svg",
+    ringSrc: "/figma/61470.svg",
+    iconSrc: "/figma/d594c.svg",
+    featured: false,
+  },
+  {
+    sphereSrc: "/figma/c9f7b.svg",
+    bandsSrc: "/figma/4af08.svg",
+    ringSrc: "/figma/4b055.svg",
+    iconSrc: "/figma/16c79.svg",
+    featured: false,
+  },
+  {
+    sphereSrc: "/figma/e2a75.svg",
+    bandsSrc: "/figma/350f6.svg",
+    ringSrc: "/figma/61470.svg",
+    iconSrc: "/figma/99473.svg",
+    featured: false,
+  },
+] as const;
+
+const JUDGING_CRITERIA = [
+  "Working product",
+  "Problem\u2013solution fit",
+  "Business model and first-user strategy",
+  "Technical quality",
+  "Pitch and live demo",
+  "Innovation",
+] as const;
+
+const COMPETITION_RULES = [
+  "Write all product code during the 24-hour final. Open-source libraries, frameworks, public APIs, and UI kits are allowed. Old projects, purchased code, and copied code are grounds for disqualification.",
+  "Declare any basic starter boilerplate, including authentication starters, at check-in.",
+  "Teams own their projects. Sponsors or organizers acquire rights only through written agreement.",
+  "AI coding assistants are allowed. Team members must be able to explain their product and implementation.",
+  "Use one public GitHub repository per team and commit at least once every three hours.",
+  "Meet the public deployment checkpoint and final submission deadline. Late submissions are ineligible.",
+  "Bring laptops, chargers, and extension boards. Campus Wi-Fi is provided. Teams should carry backup mobile data.",
+  "Respect fellow participants and event infrastructure. Harassment, plagiarism, cheating, and network tampering are grounds for disqualification.",
+] as const;
+
+const ELIGIBILITY_ROWS = [
+  [
+    "Participants",
+    "Full-time UG or PG students at recognized Indian institutions.",
+  ],
+  [
+    "Team size",
+    "3\u20134 members. Cross-college teams are welcome. Each participant may join one team.",
+  ],
+  [
+    "Final attendance",
+    "All members of shortlisted teams must attend the entire on-campus round.",
+  ],
+  [
+    "Member changes",
+    "Written organizer approval is required after shortlisting.",
+  ],
+  ["Identification", "Carry a college ID and government-issued photo ID."],
+  ["Round 1", "Free."],
+  [
+    "Round 2",
+    "\u20b9350 per shortlisted participant, covering meals, participant kit, and campus arrangements.",
+  ],
+  ["Refunds", "Non-refundable unless organizers cancel the event."],
+] as const;
+
+const ENTRY_STEPS = [
+  "Register on Unstop",
+  "Submit your idea",
+  "Check the shortlist",
+  "Confirm your seat",
+  "Build on campus",
+] as const;
+
+const DEEP_SPACE_STARS = [
+  [8, 7],
+  [181, 58],
+  [354, 109],
+  [527, 160],
+  [701, 211],
+  [874, 262],
+  [1047, 313],
+  [1221, 45],
+  [98, 96],
+  [272, 147],
+  [445, 198],
+  [618, 249],
+  [791, 300],
+  [965, 31],
+  [1138, 82],
+  [15, 134],
+  [189, 185],
+  [362, 236],
+  [536, 287],
+  [709, 18],
+  [882, 69],
+  [1055, 120],
+  [1228, 171],
+  [106, 222],
+  [279, 273],
+  [452, 5],
+  [626, 56],
+  [799, 107],
+  [972, 158],
+  [1146, 209],
+  [23, 260],
+  [196, 311],
+  [370, 42],
+  [543, 93],
+  [716, 145],
+  [889, 196],
+  [1063, 247],
+  [1236, 298],
+  [113, 29],
+  [287, 80],
+  [460, 131],
+  [633, 182],
+  [807, 233],
+  [980, 284],
+  [1153, 16],
+  [31, 67],
+  [204, 118],
+  [377, 169],
+  [551, 220],
+  [724, 271],
+  [897, 2],
+  [1070, 53],
+  [1244, 104],
+  [121, 155],
+  [295, 207],
+  [468, 258],
+  [641, 309],
+  [814, 40],
+  [988, 91],
+  [1161, 142],
+  [38, 193],
+  [212, 245],
+  [385, 296],
+  [558, 27],
+] as const;
 
 export default function HomePage() {
   const prizePartner = SKYVEX_PARTNERS.find(
@@ -18,8 +230,14 @@ export default function HomePage() {
   );
   const prizePartnerName =
     prizePartner?.name ?? SKYVEX_DATA.officialPrizePartner;
-  const prizePartnerLogo =
-    prizePartner?.logo || "/assets/coding-thinker-logo.png";
+  const hasFeaturedPeople = SKYVEX_PEOPLE.some((profile) => profile.featured);
+
+  const tracks = SKYVEX_DATA.themes.map(([title, description], index) => ({
+    indexLabel: String(index + 1).padStart(2, "0"),
+    title,
+    description,
+    ...TRACK_VISUALS[index],
+  }));
 
   return (
     <>
@@ -31,685 +249,832 @@ export default function HomePage() {
       <SiteHeader />
 
       <main id="main" tabIndex={-1}>
-        <section id="top" className="hero">
-          <div className="hero-grid" aria-hidden="true"></div>
-          <div className="hero-copy">
-            <p className="eyebrow">
-              <span></span> Bhopal · National student startup hackathon
-            </p>
-            <h1>
-              <span>SKYVEX &apos;26</span>
-              <strong>
-                National Startup
-                <br />
+        {/* Hero */}
+        <section id="top" className="hero-section">
+          <div className="hero-inner">
+            <div className="launch-lockup">
+              <p className="launch-eyebrow">
+                {`FLIGHT 26     /     EARTH DEPARTURE     /     BHOPAL, INDIA`}
+              </p>
+              <h1 className="hero-wordmark">SKYVEX &rsquo;26</h1>
+              <p className="hero-title-line">National Startup</p>
+              <p className="hero-title-line hero-title-line--mist">
                 Hackathon.
-              </strong>
-            </h1>
-            <p className="hero-lede">
-              24-hour offline hackathon · Teams of 3–4 · TIT Bhopal. Turn a real
-              problem into a working solution and pitch it to judges.
-            </p>
-            <div className="hero-actions">
-              <span data-registration-slot>
-                <RegistrationButton />
-              </span>
-              <a className="button button-secondary" href="#themes">
-                Explore Tracks
-              </a>
+              </p>
             </div>
-            <p className="hero-round">
-              <b>Online elimination</b> · Submit one PPTX or PDF pitch deck
-            </p>
-          </div>
-          <div className="hero-art">
-            <div className="hero-graphic" aria-hidden="true">
-              <div className="orbit orbit-one"></div>
-              <div className="orbit orbit-two"></div>
-              <div className="hero-symbol">
-                <span>S</span>
-                <i>26</i>
+
+            <HeroStage />
+
+            <div className="flight-briefing">
+              <div className="event-briefing-copy">
+                <p className="event-briefing-lede">
+                  A 24-hour offline hackathon for student teams of 3–4 at TIT
+                  Bhopal. Turn a real problem into a working solution and pitch
+                  it to judges.
+                </p>
+                <p className="event-briefing-meta">
+                  {`ONLINE ELIMINATION  /  ONE PPTX OR PDF PITCH DECK`}
+                </p>
+              </div>
+
+              <div className="launch-actions">
+                <div className="hero-actions">
+                  <span data-registration-slot>
+                    <RegistrationButton />
+                  </span>
+                  <a className="btn-secondary" href="#themes">
+                    Explore tracks <span aria-hidden="true">&#8599;</span>
+                  </a>
+                </div>
+                <div className="prize-announcement">
+                  <span className="prize-announcement-amount">
+                    {SKYVEX_DATA.prizePool}
+                  </span>
+                  <div className="prize-announcement-meta">
+                    <p>Total prize pool</p>
+                    <p>
+                      Official prize partner:{" "}
+                      <span data-prize-partner-name>{prizePartnerName}</span>
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="deadline-card">
-              <small>Submission deadline</small>
-              <strong>28 DEC &apos;26</strong>
-              <span>Submission time to be announced</span>
-            </div>
-          </div>
-          <aside className="prize-banner">
-            <span>Prize pool</span>
-            <strong>₹1,00,000</strong>
-            <p>
-              Official Prize Partner:{" "}
-              <b data-prize-partner-name>{prizePartnerName}</b>
-            </p>
-          </aside>
-        </section>
-
-        <section className="figures" aria-label="Event figures">
-          <div>
-            <strong>24 hours</strong>
-            <span>offline hackathon</span>
-          </div>
-          <div>
-            <strong>3–4</strong>
-            <span>members per team</span>
-          </div>
-          <div>
-            <strong>5</strong>
-            <span>innovation tracks</span>
-          </div>
-          <div>
-            <strong>Free</strong>
-            <span>online elimination</span>
-          </div>
-          <div>
-            <strong>₹1 lakh</strong>
-            <span>total prize pool</span>
           </div>
         </section>
 
-        <section id="about" className="section">
-          <div className="section-heading">
-            <p className="kicker">01 / About</p>
-            <h2>
-              Build for users.
-              <br />
-              <em>Launch for real.</em>
-            </h2>
-          </div>
-          <div className="about-layout">
-            <p className="lead">
-              Teams choose their own problem, gather evidence from potential
-              users, and develop a public MVP with a business model.
-            </p>
-            <p>
-              The event welcomes first-time hackathon participants and students
-              from engineering and other UG or PG programs.
-            </p>
-          </div>
-          <div className="stage-list">
-            <article>
-              <span>01</span>
-              <div>
-                <small>Stage</small>
-                <h3>Online ideation</h3>
-                <p>
-                  Choose a theme, identify a target user, validate the problem,
-                  and submit the idea.
-                </p>
-              </div>
-            </article>
-            <article>
-              <span>02</span>
-              <div>
-                <small>Stage</small>
-                <h3>Online founder bootcamp</h3>
-                <p>
-                  Shortlisted teams learn how to scope, deploy, and pitch an
-                  MVP.
-                </p>
-              </div>
-            </article>
-            <article>
-              <span>03</span>
-              <div>
-                <small>Stage</small>
-                <h3>On-campus MVP build</h3>
-                <p>
-                  Build and deploy the product during a 24-hour sprint with
-                  mentors.
-                </p>
-              </div>
-            </article>
-            <article>
-              <span>04</span>
-              <div>
-                <small>Stage</small>
-                <h3>Expo and pitch</h3>
-                <p>
-                  Demonstrate the product to judges. The top 10 teams advance to
-                  the final pitch.
-                </p>
-              </div>
-            </article>
-            <article>
-              <span>05</span>
-              <div>
-                <small>Optional stage</small>
-                <h3>Launch phase</h3>
-                <p>
-                  Selected teams receive further mentoring and a Demo Day
-                  opportunity at TIT. Dates will be announced.
-                </p>
-              </div>
-            </article>
+        {/* Event at a glance */}
+        <section className="figures-bar" aria-label="Event figures">
+          <div className="figures-inner">
+            <div className="figure-item">
+              <strong>24 hours</strong>
+              <span>Offline hackathon</span>
+            </div>
+            <div className="figure-item">
+              <strong>3–4</strong>
+              <span>Members per team</span>
+            </div>
+            <div className="figure-item">
+              <strong>5</strong>
+              <span>Innovation tracks</span>
+            </div>
+            <div className="figure-item">
+              <strong>Free</strong>
+              <span>Online elimination</span>
+            </div>
+            <div className="figure-item figure-item--amber">
+              <strong>₹1 lakh</strong>
+              <span>Total prize pool</span>
+            </div>
           </div>
         </section>
 
+        {/* 01 / About */}
+        <section id="about" className="band-midnight">
+          <div className="section-container">
+            <div className="mission-chapter">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>01 &nbsp; / &nbsp; MISSION BRIEFING &nbsp;·&nbsp; EARTH</p>
+            </div>
+
+            <div className="about-stack">
+              <div className="about-copy-block">
+                <div className="section-heading-stack">
+                  <p className="section-kicker">01 &nbsp; / &nbsp; ABOUT</p>
+                  <h2 className="display-h2">
+                    Build for users.
+                    <br />
+                    Launch for real.
+                  </h2>
+                </div>
+                <p className="about-lead-copy">
+                  Teams choose their own problem, gather evidence from potential
+                  users, and develop a public MVP with a business model.
+                </p>
+                <p className="section-intro-copy">
+                  The event welcomes first-time hackathon participants and
+                  students from engineering and other UG or PG programs.
+                </p>
+              </div>
+
+              <div className="stage-grid">
+                {ABOUT_STAGES.map((stage) => (
+                  <article key={stage.num} className="stage-card">
+                    <OrbitalPlanet
+                      variant="stage"
+                      sphereSrc={stage.sphereSrc}
+                      bandsSrc={stage.bandsSrc}
+                      ringSrc={stage.ringSrc}
+                      moonSrc="/figma/ba61a.svg"
+                    />
+                    <p className="stage-num">{stage.num}</p>
+                    <div className="stage-detail">
+                      <h3>{stage.title}</h3>
+                      <p>{stage.description}</p>
+                      {"optional" in stage && stage.optional ? (
+                        <p className="stage-optional">OPTIONAL STAGE</p>
+                      ) : null}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 02 / Crew Manifest — Judges & Mentors */}
         <section
           id="judges-and-mentors"
-          className="section people-preview-section"
+          className="band-surface"
           aria-labelledby="people-preview-title"
         >
-          <div className="section-heading">
-            <p className="kicker">Learn from builders</p>
-            <h2 id="people-preview-title">
-              Meet Our
-              <br />
-              <em>Judges &amp; Mentors</em>
-            </h2>
+          <div className="section-container">
+            <div className="mission-chapter">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>02 &nbsp; / &nbsp; CREW MANIFEST</p>
+            </div>
+
+            <div className="crew-split">
+              <div className="crew-left">
+                <div className="section-heading-stack">
+                  <p className="section-kicker">JUDGES &amp; MENTORS</p>
+                  <h2 id="people-preview-title" className="display-h2">
+                    Meet our
+                    <br />
+                    judges &amp;
+                    <br />
+                    mentors.
+                  </h2>
+                  <p className="section-intro-copy">
+                    Meet the experienced builders and guides who will help shape
+                    the SKYVEX &rsquo;26 experience.
+                  </p>
+                </div>
+              </div>
+
+              <div className="crew-right">
+                <div className="crew-helmets-wrap">
+                  <img
+                    className="crew-helmets"
+                    src="/figma/67e07.svg"
+                    alt="Astronaut visor helmets representing judges and mentors"
+                  />
+                </div>
+                <div className="glass-card">
+                  <h3>To be announced</h3>
+                  <p>
+                    Meet the experienced builders and guides who will evaluate
+                    ideas and support teams on campus.
+                  </p>
+                </div>
+                <div className="crew-cta-row">
+                  <Link className="btn-secondary" href="/judges-and-mentors">
+                    View all judges &amp; mentors{" "}
+                    <span aria-hidden="true">&#8599;</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {hasFeaturedPeople ? <PeopleCarousel /> : null}
           </div>
-          <p className="section-lead">
-            Meet the experienced builders and guides who will help shape the
-            SKYVEX &apos;26 experience.
-          </p>
-          <PeopleCarousel />
-          <Link className="button people-view-all" href="/judges-and-mentors">
-            View All Judges &amp; Mentors <span aria-hidden="true">→</span>
-          </Link>
         </section>
 
-        <section id="themes" className="section section-dark">
-          <div className="section-heading">
-            <p className="kicker">02 / Tracks</p>
-            <h2>
-              Choose your
-              <br />
-              <em>track.</em>
-            </h2>
+        {/* 03 / Orbital Tracks */}
+        <section id="themes" className="band-midnight">
+          <div className="section-container">
+            <div className="mission-chapter">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>03 &nbsp; / &nbsp; ORBITAL TRACKS</p>
+            </div>
+
+            <div className="section-heading-stack">
+              <p className="section-kicker">
+                02 &nbsp; / &nbsp; INNOVATION TRACKS
+              </p>
+              <h2 className="display-h2">Choose your track.</h2>
+              <p className="section-intro-copy">
+                Pick a track, find a problem worth solving, and shape a solution
+                around real users. The full problem statement catalogue will be
+                announced soon.
+              </p>
+            </div>
+
+            <div id="theme-grid" className="tracks-bento">
+              <div className="tracks-row-top">
+                {tracks.slice(0, 2).map((track) => (
+                  <article
+                    key={track.title}
+                    className={
+                      track.featured
+                        ? "track-card track-card--featured"
+                        : "track-card"
+                    }
+                  >
+                    <OrbitalPlanet
+                      variant="track"
+                      sphereSrc={track.sphereSrc}
+                      bandsSrc={track.bandsSrc}
+                      ringSrc={track.ringSrc}
+                      moonSrc="/figma/8db19.svg"
+                    />
+                    <div className="track-marker">
+                      <img
+                        className="track-icon"
+                        src={track.iconSrc}
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <span className="track-index">{track.indexLabel}</span>
+                    </div>
+                    <h3>{track.title}</h3>
+                    <p>{track.description}</p>
+                  </article>
+                ))}
+              </div>
+
+              <div className="tracks-row-bottom">
+                {tracks.slice(2).map((track) => (
+                  <article key={track.title} className="track-card">
+                    <OrbitalPlanet
+                      variant="track"
+                      sphereSrc={track.sphereSrc}
+                      bandsSrc={track.bandsSrc}
+                      ringSrc={track.ringSrc}
+                      moonSrc="/figma/8db19.svg"
+                    />
+                    <div className="track-marker">
+                      <img
+                        className="track-icon"
+                        src={track.iconSrc}
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <span className="track-index">{track.indexLabel}</span>
+                    </div>
+                    <h3>{track.title}</h3>
+                    <p>{track.description}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <div className="recognitions-panel">
+              <h3>Special recognitions</h3>
+              <div id="recognition-list" className="recognitions-chips">
+                {SKYVEX_DATA.specialRecognitions.map((item) => (
+                  <span key={item} className="mission-chip">
+                    {item}
+                  </span>
+                ))}
+              </div>
+              <p className="recognitions-note">
+                Bring your own idea within one of these five tracks. The
+                complete problem statement catalogue is coming soon.
+              </p>
+              <p className="recognitions-micro">
+                Cash values and sponsor challenge tracks to be confirmed.
+              </p>
+            </div>
           </div>
-          <p className="section-lead">
-            Pick a track, find a problem worth solving, and shape a solution
-            around real users. The full problem statement catalogue will be
-            announced soon.
-          </p>
-          <div id="theme-grid" className="theme-grid">
-            {SKYVEX_DATA.themes.map(([title, description], index) => (
-              <article key={title} className="theme-card">
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </article>
-            ))}
-          </div>
-          <p className="track-note">
-            Bring your own idea within one of these five tracks. The complete
-            problem statement catalogue is coming soon.
-          </p>
-          <div className="recognitions">
-            <p className="kicker">Special recognitions</p>
-            <div id="recognition-list">
-              {SKYVEX_DATA.specialRecognitions.map((item) => (
-                <strong key={item}>{item}</strong>
+        </section>
+
+        {/* 04 / Launch Window — Timeline */}
+        <section id="timeline" className="band-surface">
+          <div className="section-container">
+            <div className="mission-chapter">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>04 &nbsp; / &nbsp; LAUNCH WINDOW</p>
+            </div>
+
+            <div className="section-heading-stack">
+              <p className="section-kicker">03 &nbsp; / &nbsp; TIMELINE</p>
+              <h2 className="display-h2">Dates to know.</h2>
+            </div>
+
+            <div className="trajectory-wrap" aria-hidden="true">
+              <img className="trajectory-img" src="/figma/445df.svg" alt="" />
+            </div>
+
+            <div className="milestone-rail" id="timeline-list">
+              {SKYVEX_DATA.timeline.map((row, index) => (
+                <article key={row.milestone} className="milestone-item">
+                  <div className="milestone-divider" aria-hidden="true" />
+                  <p className="milestone-kicker">
+                    {String(index + 1).padStart(2, "0")} / MILESTONE
+                  </p>
+                  <p className="milestone-date">{row.date}</p>
+                  <p className="milestone-title">{row.milestone}</p>
+                  <p className="milestone-detail">{row.detail}</p>
+                </article>
               ))}
             </div>
-            <p className="micro">
-              Cash values and sponsor challenge tracks to be confirmed.
+
+            <p className="timeline-footnote">
+              Submission deadline has a confirmed date only. Exact times will
+              use IST once announced.
             </p>
           </div>
         </section>
 
-        <section id="timeline" className="section">
-          <div className="section-heading">
-            <p className="kicker">03 / Timeline</p>
-            <h2>
-              Dates to
-              <br />
-              <em>know.</em>
-            </h2>
-          </div>
-          <div className="timeline-list" id="timeline-list">
-            {SKYVEX_DATA.timeline.map((row, index) => (
-              <article key={row.milestone} className="timeline-card">
-                <span className="timeline-number">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3>{row.milestone}</h3>
-                  <strong>{row.date}</strong>
-                  <p>{row.detail}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="timeline-note">
-            Submission deadline has a confirmed date only. Exact times will use
-            IST once announced.
-          </p>
-        </section>
+        {/* 05 / Flight Stages — Rounds */}
+        <section id="rounds" className="band-midnight">
+          <div className="section-container">
+            <div className="mission-chapter">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>05 &nbsp; / &nbsp; FLIGHT STAGES</p>
+            </div>
 
-        <section id="rounds" className="section rounds-section">
-          <div className="section-heading">
-            <p className="kicker">04 / Rounds</p>
-            <h2>
-              Two rounds.
-              <br />
-              <em>One launch.</em>
-            </h2>
-          </div>
-          <div className="round-grid">
-            <article className="round-card">
-              <div className="round-number">01</div>
-              <p className="round-meta">Online elimination · Free entry</p>
-              <h3>Online Elimination</h3>
-              <p className="round-date">
-                Submission deadline · 28 December 2026
+            <div className="section-heading-stack">
+              <p className="section-kicker">
+                04 &nbsp; / &nbsp; COMPETITION ROUNDS
               </p>
-              <p>
-                Teams submit <b>one PPTX or PDF pitch deck</b> that explains the
-                problem, target users, proposed solution, and why it matters.
-              </p>
-              <p>
-                Judges shortlist teams based on problem clarity, user
-                understanding, solution potential, and the team’s ability to
-                build.
-              </p>
-              <strong className="round-result">Up to 100 teams advance</strong>
-            </article>
-            <article className="round-card lime-card">
-              <div className="round-number">02</div>
-              <p className="round-meta">
-                24-hour offline hackathon · TIT Bhopal
-              </p>
-              <h3>Build &amp; Demo</h3>
-              <p className="round-date">On-campus date · To be announced</p>
-              <p>
-                Shortlisted teams get a problem statement and{" "}
-                <b>24 hours to build and demo a working solution</b> at TIT
-                Bhopal.
-              </p>
-              <h4>Build, ship, and pitch</h4>
-              <ul>
-                <li>Develop a working MVP for the given problem</li>
-                <li>
-                  Deploy a public product or provide an accessible app build
-                </li>
-                <li>Demonstrate the core user workflow</li>
-                <li>Explain the business model and first-user strategy</li>
-              </ul>
-              <strong className="round-result">
-                ₹350 per shortlisted participant
-              </strong>
-            </article>
-          </div>
-          <div className="submission-box">
-            <h3>Round 2 final submission</h3>
-            <div>
-              <article>
-                <small>Source code</small>
-                <b>Public GitHub repository with README</b>
+              <h2 className="display-h2">Two rounds. One launch.</h2>
+            </div>
+
+            <div className="round-grid">
+              <article className="round-capsule">
+                <div className="capsule-dots" aria-hidden="true">
+                  <span className="beacon-dot" />
+                  <span className="beacon-dot beacon-dot--muted" />
+                  <span className="beacon-dot beacon-dot--muted" />
+                </div>
+                <p className="round-meta">
+                  01 &nbsp; / &nbsp; ONLINE ELIMINATION &nbsp;·&nbsp; FREE ENTRY
+                </p>
+                <h3>Online Elimination</h3>
+                <p className="round-date">
+                  Submission deadline · 28 December 2026
+                </p>
+                <p className="round-body">
+                  Teams submit one PPTX or PDF pitch deck that explains the
+                  problem, target users, proposed solution, and why it matters.
+                </p>
+                <p className="round-body">
+                  Judges shortlist teams based on problem clarity, user
+                  understanding, solution potential, and the team&rsquo;s
+                  ability to build.
+                </p>
+                <div className="round-divider" aria-hidden="true" />
+                <p className="round-footer-note">UP TO 100 TEAMS ADVANCE</p>
               </article>
-              <article>
-                <small>Working product</small>
-                <b>Live public MVP or accessible app build</b>
-              </article>
-              <article>
-                <small>Pitch deck</small>
-                <b>Up to 8 slides</b>
-              </article>
-              <article>
-                <small>Demo video</small>
-                <b>Up to 2 minutes</b>
+
+              <article className="round-capsule round-capsule--panel">
+                <div className="capsule-dots" aria-hidden="true">
+                  <span className="beacon-dot" />
+                  <span className="beacon-dot beacon-dot--muted" />
+                  <span className="beacon-dot beacon-dot--muted" />
+                </div>
+                <p className="round-meta">
+                  02 &nbsp; / &nbsp; 24-HOUR OFFLINE HACKATHON &nbsp;·&nbsp; TIT
+                  BHOPAL
+                </p>
+                <h3>Build &amp; Demo</h3>
+                <p className="round-date">On-campus date · To be announced</p>
+                <p className="round-body">
+                  Shortlisted teams get a problem statement and 24 hours to
+                  build and demo a working solution at TIT Bhopal.
+                </p>
+                <p className="round-sublabel">BUILD, SHIP, AND PITCH</p>
+                <ul className="round-checklist">
+                  <li>&bull;&nbsp;&nbsp;Develop a working MVP for the given problem</li>
+                  <li>
+                    &bull;&nbsp;&nbsp;Deploy a public product or provide an
+                    accessible app build
+                  </li>
+                  <li>&bull;&nbsp;&nbsp;Demonstrate the core user workflow</li>
+                  <li>
+                    &bull;&nbsp;&nbsp;Explain the business model and first-user
+                    strategy
+                  </li>
+                </ul>
+                <div className="round-divider" aria-hidden="true" />
+                <p className="round-footer-note">
+                  ₹350 PER SHORTLISTED PARTICIPANT
+                </p>
               </article>
             </div>
-            <p>
-              Judges visit every team during the expo.{" "}
-              <b>
-                The top 10 teams give a 5-minute pitch with a live demo,
-                followed by 3 minutes of Q&amp;A.
-              </b>
+
+            <div className="submission-box">
+              <h3>Round 2 final submission</h3>
+              <div className="submission-grid">
+                <article className="submission-item">
+                  <div className="milestone-divider" aria-hidden="true" />
+                  <small>Source code</small>
+                  <b>Public GitHub repository with README</b>
+                </article>
+                <article className="submission-item">
+                  <div className="milestone-divider" aria-hidden="true" />
+                  <small>Working product</small>
+                  <b>Live public MVP or accessible app build</b>
+                </article>
+                <article className="submission-item">
+                  <div className="milestone-divider" aria-hidden="true" />
+                  <small>Pitch deck</small>
+                  <b>Up to 8 slides</b>
+                </article>
+                <article className="submission-item">
+                  <div className="milestone-divider" aria-hidden="true" />
+                  <small>Demo video</small>
+                  <b>Up to 2 minutes</b>
+                </article>
+              </div>
+              <p>
+                Judges visit every team during the expo. The top 10 teams give a
+                5-minute pitch with a live demo, followed by 3 minutes of
+                Q&amp;A.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 06 / Mission Control — Schedule & Sessions */}
+        <section id="schedule" className="band-surface">
+          <div className="section-container">
+            <div className="mission-chapter">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>06 &nbsp; / &nbsp; MISSION CONTROL</p>
+            </div>
+
+            <div className="schedule-split">
+              <div className="schedule-heading-col">
+                <p className="section-kicker">
+                  05 &nbsp; / &nbsp; EVENT PROGRAMME
+                </p>
+                <h2 className="display-h2">
+                  On-campus
+                  <br />
+                  schedule.
+                </h2>
+                <p className="section-intro-copy">
+                  Round 2 dates and detailed timings will be announced.
+                </p>
+              </div>
+
+              <ScheduleTabs />
+            </div>
+
+            <SessionsAccordion />
+
+            <p className="timeline-footnote">
+              Speaker, mentor, and judge names will be announced after
+              confirmation.
             </p>
           </div>
         </section>
 
-        <section id="schedule" className="section">
-          <div className="section-heading">
-            <p className="kicker">05 / Schedule</p>
-            <h2>
-              On-campus
-              <br />
-              <em>Schedule</em>
-            </h2>
-          </div>
-          <p className="announce">
-            Round 2 dates and detailed timings will be announced.
-          </p>
-          <ScheduleTabs />
-          <div className="reference-times">
-            <b>Organizer reference values</b>
-            <span>Public deployment · 6:00 AM</span>
-            <span>Code freeze · 10:30 AM</span>
-            <small>Final day; exact revised times await confirmation.</small>
-          </div>
-          <h3 className="subhead">Sessions &amp; Mentors</h3>
-          <div className="session-list">
-            <article>
-              <span>01</span>
-              <div>
-                <h4>Free online masterclass for registrants</h4>
-                <p>
-                  Finding a problem, interviewing users, and preparing a Round 1
-                  submission.
-                </p>
-              </div>
-            </article>
-            <article>
-              <span>02</span>
-              <div>
-                <h4>Bootcamp 1 — Build an MVP</h4>
-                <p>
-                  Scope, stack selection, authentication, databases, test-mode
-                  payments, and responsible use of AI coding tools.
-                </p>
-              </div>
-            </article>
-            <article>
-              <span>03</span>
-              <div>
-                <h4>Bootcamp 2 — Deploy and go live</h4>
-                <p>
-                  Hosting, domains, environment variables, basic security, and
-                  analytics.
-                </p>
-              </div>
-            </article>
-            <article>
-              <span>04</span>
-              <div>
-                <h4>Bootcamp 3 — Pitch the product</h4>
-                <p>
-                  Demo flow, pricing, business model, pitch structure, and
-                  judges’ questions.
-                </p>
-              </div>
-            </article>
-            <article>
-              <span>05</span>
-              <div>
-                <h4>On campus</h4>
-                <p>
-                  Shipping clinic, two mentor rounds, founder fireside chat,
-                  pitch clinic, office hours, and pitch desk.
-                </p>
-              </div>
-            </article>
-          </div>
-          <p className="micro">
-            Speaker, mentor, and judge names will be announced after
-            confirmation.
-          </p>
-        </section>
+        {/* 07 / Flight Protocol — Judging, Rules & Eligibility */}
+        <section id="guidelines" className="band-midnight">
+          <div className="section-container">
+            <div className="mission-chapter">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>07 &nbsp; / &nbsp; FLIGHT PROTOCOL</p>
+            </div>
 
-        <section id="guidelines" className="section section-dark">
-          <div className="section-heading">
-            <p className="kicker">06 / Rules</p>
-            <h2>
-              Judging,
-              <br />
-              <em>rules &amp; eligibility.</em>
-            </h2>
-          </div>
-          <div className="criteria-grid">
-            <span>Working product</span>
-            <span>Problem–solution fit</span>
-            <span>Business model and first-user strategy</span>
-            <span>Technical quality</span>
-            <span>Pitch and live demo</span>
-            <span>Innovation</span>
-          </div>
-          <p className="micro">
-            Organizers share scoring weights with shortlisted teams before Round
-            2. Judges’ decisions are final.
-          </p>
-          <div className="rules-layout">
-            <ol className="rule-list">
-              <li>
-                Write all product code during the 24-hour final. Open-source
-                libraries, frameworks, public APIs, and UI kits are allowed. Old
-                projects, purchased code, and copied code are grounds for
-                disqualification.
-              </li>
-              <li>
-                Declare any basic starter boilerplate, including authentication
-                starters, at check-in.
-              </li>
-              <li>
-                Teams own their projects. Sponsors or organizers acquire rights
-                only through written agreement.
-              </li>
-              <li>
-                AI coding assistants are allowed. Team members must be able to
-                explain their product and implementation.
-              </li>
-              <li>
-                Use one public GitHub repository per team and commit at least
-                once every three hours.
-              </li>
-              <li>
-                Meet the public deployment checkpoint and final submission
-                deadline. Late submissions are ineligible.
-              </li>
-              <li>
-                Bring laptops, chargers, and extension boards. Campus Wi-Fi is
-                provided. Teams should carry backup mobile data.
-              </li>
-              <li>
-                Respect fellow participants and event infrastructure.
-                Harassment, plagiarism, cheating, and network tampering are
-                grounds for disqualification.
-              </li>
-            </ol>
-            <aside className="rulebook">
-              <small>Official rulebook</small>
-              <strong>Full rulebook coming soon</strong>
-            </aside>
-          </div>
-          <h3 className="subhead">Eligibility &amp; fees</h3>
-          <div className="table-wrap">
-            <table>
-              <tbody>
-                <tr>
-                  <th>Participants</th>
-                  <td>
-                    Full-time UG or PG students at recognized Indian
-                    institutions.
-                  </td>
-                </tr>
-                <tr>
-                  <th>Team size</th>
-                  <td>
-                    3–4 members. Cross-college teams are welcome. Each
-                    participant may join one team.
-                  </td>
-                </tr>
-                <tr>
-                  <th>Final attendance</th>
-                  <td>
-                    All members of shortlisted teams must attend the entire
-                    on-campus round.
-                  </td>
-                </tr>
-                <tr>
-                  <th>Member changes</th>
-                  <td>
-                    Written organizer approval is required after shortlisting.
-                  </td>
-                </tr>
-                <tr>
-                  <th>Identification</th>
-                  <td>Carry a college ID and government-issued photo ID.</td>
-                </tr>
-                <tr>
-                  <th>Round 1</th>
-                  <td>Free.</td>
-                </tr>
-                <tr>
-                  <th>Round 2</th>
-                  <td>
-                    ₹350 per shortlisted participant, covering meals,
-                    participant kit, and campus arrangements.
-                  </td>
-                </tr>
-                <tr>
-                  <th>Refunds</th>
-                  <td>Non-refundable unless organizers cancel the event.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div className="entry-sequence">
-            <span>Register on Unstop</span>
-            <i>→</i>
-            <span>Submit your idea</span>
-            <i>→</i>
-            <span>Check the shortlist</span>
-            <i>→</i>
-            <span>Confirm your seat</span>
-            <i>→</i>
-            <span>Build on campus</span>
+            <div className="section-heading-stack">
+              <p className="section-kicker">06 &nbsp; / &nbsp; RULES</p>
+              <h2 className="display-h2">
+                Judging, rules
+                <br />
+                &amp; eligibility.
+              </h2>
+            </div>
+
+            <div className="criteria-section-wrap">
+              <div className="criteria-grid">
+                {JUDGING_CRITERIA.map((criterion, index) => (
+                  <div key={criterion} className="criteria-card">
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <strong>{criterion}</strong>
+                  </div>
+                ))}
+              </div>
+              <p className="timeline-footnote">
+                Organizers share scoring weights with shortlisted teams before
+                Round 2. Judges&rsquo; decisions are final.
+              </p>
+            </div>
+
+            <div className="rules-split">
+              <ol className="rule-list">
+                {COMPETITION_RULES.map((rule, index) => (
+                  <li key={rule}>
+                    <span className="rule-num">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="rule-text">{rule}</span>
+                  </li>
+                ))}
+              </ol>
+
+              <aside className="rulebook-card">
+                <small>Official rulebook</small>
+                <strong>Full rulebook coming soon</strong>
+              </aside>
+            </div>
+
+            <div className="eligibility-wrap">
+              <h3 className="eligibility-heading">Eligibility &amp; fees</h3>
+              <div className="eligibility-table">
+                {ELIGIBILITY_ROWS.map(([label, detail]) => (
+                  <div key={label} className="eligibility-row">
+                    <div className="eligibility-key">{label}</div>
+                    <div className="eligibility-val">{detail}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="entry-pathway">
+              {ENTRY_STEPS.map((step, index) => (
+                <span key={step}>
+                  <span className="entry-pathway-mobile-num">
+                    {String(index + 1).padStart(2, "0")} &middot;{" "}
+                  </span>
+                  {step}
+                  {index < ENTRY_STEPS.length - 1 ? (
+                    <span className="entry-pathway-arrow"> &nbsp;&rarr;</span>
+                  ) : null}
+                </span>
+              ))}
+            </div>
           </div>
         </section>
 
+        {/* 08 / Lunar Payload — Prizes */}
         <section
           id="prizes"
-          className="section rewards-section"
+          className="prizes-band"
           aria-labelledby="rewards-title"
         >
-          <div className="section-heading rewards-heading">
-            <p className="kicker">07 / Rewards</p>
-            <h2 id="rewards-title">
-              ₹1,00,000
-              <br />
-              <em>prize pool.</em>
-            </h2>
-          </div>
-          <div className="rewards-grid">
-            <div id="award-list" className="rewards-awards">
-              {SKYVEX_DATA.awards.map((award) => (
-                <article key={award.place} className="reward-card">
-                  <small>{award.place}</small>
-                  <strong>{award.amount}</strong>
-                </article>
-              ))}
+          <img
+            className="lunar-backdrop"
+            src="/figma/95755.svg"
+            alt=""
+            aria-hidden="true"
+          />
+          <div className="section-container prizes-inner">
+            <div className="mission-chapter">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>08 &nbsp; / &nbsp; LUNAR PAYLOAD</p>
             </div>
-            <aside className="partner-card rewards-partner-card">
-              <small>Official Prize Partner</small>
-              <img
-                className="partner-logo"
-                data-prize-partner-logo
-                src={prizePartnerLogo}
-                alt={prizePartnerName}
-              />
-              <hr />
-              <small>Official Registration Platform</small>
-              <strong>Unstop</strong>
-            </aside>
+
+            <div className="prize-pool-headline">
+              <p className="section-kicker">07 &nbsp; / &nbsp; REWARDS</p>
+              <p id="rewards-title" className="prize-pool-amount">
+                {SKYVEX_DATA.prizePool}
+              </p>
+              <p className="prize-pool-sub">prize pool.</p>
+            </div>
+
+            <div id="award-list" className="prize-podium">
+              <article className="podium-card podium-card--second">
+                <div className="podium-dots" aria-hidden="true">
+                  <span className="beacon-dot" />
+                  <span className="beacon-dot" />
+                  <span className="beacon-dot beacon-dot--muted" />
+                </div>
+                <p className="podium-place">PLACE 02</p>
+                <p className="podium-title">1st runner-up</p>
+                <p className="podium-amount">₹25,000</p>
+              </article>
+
+              <article className="podium-card podium-card--first">
+                <div className="podium-dots" aria-hidden="true">
+                  <span className="beacon-dot" />
+                  <span className="beacon-dot" />
+                  <span className="beacon-dot" />
+                </div>
+                <p className="podium-place">PLACE 01</p>
+                <p className="podium-title">Winner</p>
+                <p className="podium-amount">₹50,000</p>
+              </article>
+
+              <article className="podium-card podium-card--third">
+                <div className="podium-dots" aria-hidden="true">
+                  <span className="beacon-dot" />
+                  <span className="beacon-dot beacon-dot--muted" />
+                  <span className="beacon-dot beacon-dot--muted" />
+                </div>
+                <p className="podium-place">PLACE 03</p>
+                <p className="podium-title">2nd runner-up</p>
+                <p className="podium-amount">₹11,000</p>
+              </article>
+            </div>
+
+            <p className="pool-note">
+              The published podium amounts total ₹86,000. The remaining ₹14,000
+              has no announced allocation.
+            </p>
           </div>
-          <p className="pool-note">
-            The published podium amounts total ₹86,000. The remaining ₹14,000
-            has no announced allocation.
-          </p>
         </section>
 
+        {/* 09 / Ground Control — Partners */}
         <PartnerShowcase />
 
-        <section id="venue" className="section venue-section">
-          <div className="section-heading">
-            <p className="kicker">08 / Venue</p>
-            <h2>
-              Meet at TIT.
-              <br />
-              <em>Bhopal.</em>
-            </h2>
-          </div>
-          <div className="venue-layout">
-            <VenueCarousel />
-            <div>
-              <h3>
-                Technocrats Institute of Technology, Bhopal, Madhya Pradesh
-              </h3>
-              <p>
-                Organizing body:{" "}
-                <b>
-                  Student Council, Technocrats Institute of Technology, Bhopal
-                  (M.P.)
-                </b>
+        {/* 10 / Landing Site — Venue (Light Section) */}
+        <section id="venue" className="band-paper">
+          <div className="section-container">
+            <div className="mission-chapter mission-chapter--light">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>10 &nbsp; / &nbsp; LANDING SITE</p>
+            </div>
+
+            <div className="section-heading-stack">
+              <p className="section-kicker venue-kicker">
+                08 &nbsp; / &nbsp; VENUE
               </p>
-              <div className="facility-grid">
-                <article>
-                  <h4>At the venue</h4>
-                  <p>
-                    Wi-Fi and power at team tables, meals, tea and coffee,
-                    midnight snacks, participant kits, and badges.
-                  </p>
-                </article>
-                <article>
-                  <h4>Rest &amp; safety</h4>
-                  <p>
-                    Designated rest areas, separate supervised rest area for
-                    women, female coordinators, security staff, CCTV, first-aid
-                    desk, and a doctor on call. On-site helpline and
-                    confidential complaint handling.
-                  </p>
-                </article>
-                <article>
-                  <h4>Outstation stay</h4>
-                  <p>
-                    Accommodation details will be shared with shortlisted teams.
-                  </p>
-                </article>
-                <article>
-                  <h4>What to bring</h4>
-                  <p>
-                    Laptop and charger, extension board, college ID, government
-                    photo ID, warm clothes and blanket, toiletries, water
-                    bottle, and personal medicines.
-                  </p>
-                </article>
+              <h2 className="display-h2 display-h2--dark">
+                Meet at TIT.
+                <br />
+                Bhopal.
+              </h2>
+            </div>
+
+            <div className="venue-split">
+              <VenueCarousel />
+
+              <div className="venue-right">
+                <h3>{SKYVEX_DATA.venue}</h3>
+                <p className="venue-organizer">
+                  Organizing body: <b>{SKYVEX_DATA.organizer}</b>
+                </p>
+
+                <div className="facility-grid">
+                  <article className="facility-card">
+                    <h4>At the venue</h4>
+                    <p>
+                      Wi-Fi and power at team tables, meals, tea and coffee,
+                      midnight snacks, participant kits, and badges.
+                    </p>
+                  </article>
+                  <article className="facility-card">
+                    <h4>Rest &amp; safety</h4>
+                    <p>
+                      Designated rest areas, separate supervised rest area for
+                      women, female coordinators, security staff, CCTV,
+                      first-aid desk, and a doctor on call. On-site helpline
+                      and confidential complaint handling.
+                    </p>
+                  </article>
+                  <article className="facility-card">
+                    <h4>Outstation stay</h4>
+                    <p>
+                      Accommodation details will be shared with shortlisted
+                      teams.
+                    </p>
+                  </article>
+                  <article className="facility-card">
+                    <h4>What to bring</h4>
+                    <p>
+                      Laptop and charger, extension board, college ID,
+                      government photo ID, warm clothes and blanket, toiletries,
+                      water bottle, and personal medicines.
+                    </p>
+                  </article>
+                </div>
+              </div>
+            </div>
+
+            <div className="coordinators-bar">
+              <p>CORE TEAM</p>
+              <strong>Alok Raj</strong>
+              <span>B.Tech CSE, V Semester</span>
+              <a href="mailto:Studentcouncil@technocratsgroup.edu.in">
+                Studentcouncil@technocratsgroup.edu.in
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* 11 / Open Channel — FAQ (White Section) */}
+        <section id="faq" className="band-white">
+          <div className="section-container">
+            <div className="mission-chapter mission-chapter--light">
+              <span className="beacon-dot" aria-hidden="true" />
+              <p>11 &nbsp; / &nbsp; OPEN CHANNEL</p>
+            </div>
+
+            <div className="faq-split">
+              <div className="faq-heading-col">
+                <p className="section-kicker venue-kicker">
+                  09 &nbsp; / &nbsp; FAQ
+                </p>
+                <h2 className="display-h2 display-h2--dark">
+                  Questions,
+                  <br />
+                  answered.
+                </h2>
+              </div>
+
+              <div className="faq-list-col">
+                <FaqAccordion />
+                <a className="faq-more" href="#guidelines">
+                  See full eligibility &amp; rules{" "}
+                  <span aria-hidden="true">&#8599;</span>
+                </a>
               </div>
             </div>
           </div>
-          <div className="coordinators">
-            <p>Core Team</p>
-            <strong>Alok Raj</strong>
-            <span>B.Tech CSE, V Semester</span>
-            <a href="mailto:Studentcouncil@technocratsgroup.edu.in">
-              Studentcouncil@technocratsgroup.edu.in
-            </a>
-          </div>
         </section>
 
-        <section id="faq" className="section">
-          <div className="section-heading">
-            <p className="kicker">09 / FAQ</p>
-            <h2>
-              Questions,
-              <br />
-              <em>answered.</em>
-            </h2>
-          </div>
-          <FaqAccordion />
-          <a className="faq-more" href="#guidelines">
-            See full eligibility &amp; rules <span aria-hidden="true">→</span>
-          </a>
-        </section>
+        {/* Final Call */}
+        <section className="band-midnight">
+          <div className="section-container">
+            <div className="deep-space-window" aria-hidden="true">
+              <svg
+                viewBox="0 0 1296 320"
+                fill="none"
+                preserveAspectRatio="xMidYMid slice"
+              >
+                <defs>
+                  <radialGradient
+                    id="nebula-glow"
+                    cx="50%"
+                    cy="55%"
+                    r="50%"
+                  >
+                    <stop offset="0%" stopColor="#5b3cff" stopOpacity="0.45" />
+                    <stop offset="55%" stopColor="#2f7bff" stopOpacity="0.16" />
+                    <stop offset="100%" stopColor="#05060f" stopOpacity="0" />
+                  </radialGradient>
+                  <linearGradient
+                    id="rocket-exhaust"
+                    x1="0%"
+                    y1="0%"
+                    x2="0%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stopColor="#ff8a3d" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#ff8a3d" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <rect width="1296" height="320" fill="url(#nebula-glow)" />
+                <path
+                  d="M129.6 291 C360 140 936 140 1166.4 291"
+                  stroke="#313d74"
+                  strokeOpacity="0.55"
+                  strokeWidth="1.5"
+                />
+                {DEEP_SPACE_STARS.map(([cx, cy], index) => (
+                  <circle
+                    key={index}
+                    cx={cx}
+                    cy={cy}
+                    r={index % 9 === 0 ? 1.8 : 0.9}
+                    fill="#d0daff"
+                    fillOpacity={index % 9 === 0 ? 0.85 : 0.45}
+                  />
+                ))}
+                {/* Lift-off rocket */}
+                <g transform="translate(500.5, 12.5)">
+                  <path
+                    d="M147.5 182 L132 268 Q147.5 250 163 268 Z"
+                    fill="url(#rocket-exhaust)"
+                  />
+                  <path
+                    d="M147.5 26 C164 62 174 106 174 156 L121 156 C121 106 131 62 147.5 26 Z"
+                    fill="#f4f6ff"
+                  />
+                  <path
+                    d="M121 130 L103 172 L125 162 Z"
+                    fill="#2f7bff"
+                  />
+                  <path
+                    d="M174 130 L192 172 L170 162 Z"
+                    fill="#2f7bff"
+                  />
+                  <circle cx="147.5" cy="96" r="13" fill="#0b1030" />
+                  <circle cx="147.5" cy="96" r="7.5" fill="#2f7bff" />
+                  <rect
+                    x="133"
+                    y="156"
+                    width="29"
+                    height="12"
+                    rx="4"
+                    fill="#ff8a3d"
+                  />
+                </g>
+              </svg>
+            </div>
 
-        <section className="closing">
-          <p className="kicker">Your idea starts here</p>
-          <h2>
-            Bring a problem
-            <br />
-            <em>worth solving.</em>
-          </h2>
-          <span data-registration-slot>
-            <RegistrationButton />
-          </span>
-          <small id="registration-status">
-            {SKYVEX_DATA.unstopEventUrl
-              ? "Team registration is open on Unstop."
-              : "Registrations opening soon on Unstop"}
-          </small>
+            <div className="final-call-cta">
+              <p className="section-kicker">YOUR IDEA STARTS HERE</p>
+              <h2>
+                Bring a problem
+                <br />
+                worth solving.
+              </h2>
+              <div data-registration-slot>
+                <RegistrationButton />
+              </div>
+              <span id="registration-status" className="final-call-status">
+                {SKYVEX_DATA.unstopEventUrl
+                  ? "Team registration is open on Unstop."
+                  : "Registrations opening soon on Unstop"}
+              </span>
+            </div>
+          </div>
         </section>
       </main>
 

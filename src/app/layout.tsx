@@ -1,19 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { Inter, Sora, Space_Grotesk } from "next/font/google";
 import { BodyClassManager } from "@/components/BodyClassManager";
 import "@/styles/globals.css";
 
-const archivo = Archivo({
+const sora = Sora({
   subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
-  variable: "--font-archivo",
+  weight: ["700"],
+  variable: "--font-sora",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-jetbrains-mono",
+  weight: ["700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -24,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0B0A",
+  themeColor: "#05060F",
 };
 
 const INTRO_PREPAINT_SCRIPT = `(() => {
@@ -47,7 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${jetbrainsMono.variable}`}
+      className={`${sora.variable} ${spaceGrotesk.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
       <head>
