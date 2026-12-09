@@ -43,6 +43,7 @@ export function SpaceStarfield({
     let height = 0;
     let dpr = 1;
     let rafId = 0;
+    let isVisible = true;
 
     let targetMouseX = 0;
     let targetMouseY = 0;
@@ -80,29 +81,31 @@ export function SpaceStarfield({
       const parent = canvas.parentElement;
       width = parent ? parent.clientWidth : window.innerWidth;
       height = parent ? parent.clientHeight : window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const starCount = width < 768 ? 85 : 165;
+      const starCount = width < 768 ? 72 : 140;
       createStars(starCount);
     }
 
     function handlePointerMove(event: PointerEvent) {
-      if (reducedMotion || event.pointerType !== "mouse") return;
+      if (reducedMotion || !isVisible || event.pointerType !== "mouse") return;
       targetMouseX = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
       targetMouseY = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
     }
 
     function handleScroll() {
+      if (!isVisible) return;
       const nextY = window.scrollY;
       scrollVelocity = Math.max(-28, Math.min(28, (nextY - lastScrollY) * 0.45));
       lastScrollY = nextY;
     }
 
     function render(now: number) {
-      if (!ctx) return;
+      rafId = 0;
+      if (!ctx || !isVisible) return;
       smoothMouseX += (targetMouseX - smoothMouseX) * 0.06;
       smoothMouseY += (targetMouseY - smoothMouseY) * 0.06;
       scrollVelocity *= 0.9;
@@ -134,6 +137,9 @@ export function SpaceStarfield({
             star.radius * 1.2,
             star.radius * 1.2 + streak
           );
+        } else if (star.radius <= 1.25) {
+          const d = star.radius * 1.85;
+          ctx.fillRect(drawX - star.radius, drawY - star.radius, d, d);
         } else {
           ctx.beginPath();
           ctx.arc(drawX, drawY, star.radius, 0, Math.PI * 2);
@@ -142,7 +148,20 @@ export function SpaceStarfield({
       }
 
       ctx.globalAlpha = 1;
-      if (!reducedMotion) {
+      if (!reducedMotion && isVisible) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    }
+
+    function stopLoop() {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function startLoop() {
+      if (!reducedMotion && isVisible && !rafId) {
         rafId = window.requestAnimationFrame(render);
       }
     }
@@ -151,15 +170,29 @@ export function SpaceStarfield({
     if (reducedMotion) {
       render(0);
     } else {
-      rafId = window.requestAnimationFrame(render);
+      startLoop();
     }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { rootMargin: "150px" }
+    );
+    observer.observe(canvas);
 
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
+      observer.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("scroll", handleScroll);

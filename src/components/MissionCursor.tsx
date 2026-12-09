@@ -80,73 +80,88 @@ export function MissionCursor() {
     let prevPointerY = pointerY;
     let hasMoved = false;
     let previewVisible = false;
+    let webglFailed = false;
     let activeMagneticEl: HTMLElement | null = null;
     let rafId = 0;
 
-    // Three.js liquid circular preview shader setup
+    // Lazy-initialized Three.js circular preview shader (mounted only on first media hover)
     let renderer: THREE.WebGLRenderer | null = null;
     let material: THREE.ShaderMaterial | null = null;
     let scene: THREE.Scene | null = null;
     let camera: THREE.OrthographicCamera | null = null;
+    let fallbackTex: THREE.CanvasTexture | null = null;
+    let planeGeom: THREE.PlaneGeometry | null = null;
     const textureCache = new Map<string, THREE.Texture>();
     let textureLoader: THREE.TextureLoader | null = null;
 
     function createFallbackTexture(): THREE.CanvasTexture {
       const c = document.createElement("canvas");
-      c.width = 256;
-      c.height = 256;
+      c.width = 128;
+      c.height = 128;
       const g = c.getContext("2d");
       if (g) {
-        const grad = g.createRadialGradient(170, 90, 20, 128, 128, 150);
+        const grad = g.createRadialGradient(85, 45, 10, 64, 64, 75);
         grad.addColorStop(0, "#2f7bff");
         grad.addColorStop(0.55, "#121945");
         grad.addColorStop(1, "#05060f");
         g.fillStyle = grad;
-        g.fillRect(0, 0, 256, 256);
+        g.fillRect(0, 0, 128, 128);
       }
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas: previewCanvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: "high-performance",
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(168, 168, false);
+    function ensurePreviewRenderer() {
+      if (renderer || webglFailed || !previewCanvas) return;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas: previewCanvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: "high-performance",
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(168, 168, false);
 
-      scene = new THREE.Scene();
-      camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 10);
-      camera.position.z = 1;
+        scene = new THREE.Scene();
+        camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.1, 10);
+        camera.position.z = 1;
 
-      const fallbackTex = createFallbackTexture();
-      textureLoader = new THREE.TextureLoader();
+        fallbackTex = createFallbackTexture();
+        textureLoader = new THREE.TextureLoader();
 
-      material = new THREE.ShaderMaterial({
-        vertexShader: VERTEX_SHADER,
-        fragmentShader: FRAGMENT_SHADER,
-        uniforms: {
-          uTexture: { value: fallbackTex },
-          uTime: { value: 0 },
-          uVelocity: { value: new THREE.Vector2(0, 0) },
-          uHover: { value: 0 },
-        },
-      });
+        material = new THREE.ShaderMaterial({
+          vertexShader: VERTEX_SHADER,
+          fragmentShader: FRAGMENT_SHADER,
+          uniforms: {
+            uTexture: { value: fallbackTex },
+            uTime: { value: 0 },
+            uVelocity: { value: new THREE.Vector2(0, 0) },
+            uHover: { value: 0 },
+          },
+        });
 
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
-      scene.add(plane);
-    } catch {
-      renderer = null;
+        planeGeom = new THREE.PlaneGeometry(1, 1);
+        const plane = new THREE.Mesh(planeGeom, material);
+        scene.add(plane);
+      } catch {
+        webglFailed = true;
+        renderer = null;
+      }
+    }
+
+    function scheduleTick() {
+      if (!rafId && !document.hidden) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     }
 
     function setPreviewImage(src: string, caption?: string) {
       if (labelEl) {
         labelEl.textContent = caption || "";
       }
+      ensurePreviewRenderer();
       if (!material || !textureLoader) return;
 
       const cached = textureCache.get(src);
@@ -192,6 +207,7 @@ export function MissionCursor() {
           ease: "power2.out",
         });
       }
+      scheduleTick();
     }
 
     function hidePreview() {
@@ -239,6 +255,8 @@ export function MissionCursor() {
           ease: "power2.out",
         });
       }
+
+      scheduleTick();
     }
 
     function handlePointerOver(event: MouseEvent) {
@@ -330,8 +348,11 @@ export function MissionCursor() {
     }
 
     function tick(time: number) {
-      reticleX += (pointerX - reticleX) * 0.19;
-      reticleY += (pointerY - reticleY) * 0.19;
+      rafId = 0;
+      if (document.hidden) return;
+
+      reticleX += (pointerX - reticleX) * 0.21;
+      reticleY += (pointerY - reticleY) * 0.21;
 
       const vx = Math.max(-1, Math.min(1, (pointerX - prevPointerX) * 0.04));
       const vy = Math.max(-1, Math.min(1, (pointerY - prevPointerY) * 0.04));
@@ -356,10 +377,13 @@ export function MissionCursor() {
         renderer.render(scene, camera);
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      const settled =
+        Math.abs(pointerX - reticleX) < 0.08 &&
+        Math.abs(pointerY - reticleY) < 0.08;
+      if (!settled || previewVisible) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     }
-
-    rafId = window.requestAnimationFrame(tick);
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     document.addEventListener("mouseover", handlePointerOver);
@@ -369,7 +393,7 @@ export function MissionCursor() {
     window.addEventListener("pointerup", handlePointerUp);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
       document.body.classList.remove("has-custom-cursor");
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("mouseover", handlePointerOver);
@@ -380,6 +404,8 @@ export function MissionCursor() {
 
       textureCache.forEach((tex) => tex.dispose());
       textureCache.clear();
+      fallbackTex?.dispose();
+      planeGeom?.dispose();
       material?.dispose();
       renderer?.dispose();
     };

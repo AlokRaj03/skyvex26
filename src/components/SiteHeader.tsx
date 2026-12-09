@@ -8,19 +8,19 @@ const NAV_LINKS = [
   {
     href: "#about",
     label: "About",
-    previewSrc: "/hero/earth-space.jpg",
+    previewSrc: "/hero/earth-space.webp",
     previewLabel: "01 / MISSION BRIEFING",
   },
   {
     href: "#rounds",
     label: "Rounds",
-    previewSrc: "/hero/astronaut-preview.jpg",
+    previewSrc: "/hero/astronaut-preview.webp",
     previewLabel: "05 / FLIGHT STAGES",
   },
   {
     href: "#themes",
     label: "Tracks",
-    previewSrc: "/hero/earth-space.jpg",
+    previewSrc: "/hero/earth-space.webp",
     previewLabel: "03 / ORBITAL TRACKS",
   },
   {
@@ -32,13 +32,13 @@ const NAV_LINKS = [
   {
     href: "#schedule",
     label: "Schedule",
-    previewSrc: "/assets/tit-main-building.png",
+    previewSrc: "/assets/tit-main-building.webp",
     previewLabel: "06 / ON CAMPUS",
   },
   {
     href: "#guidelines",
     label: "Rules",
-    previewSrc: "/hero/astronaut-preview.jpg",
+    previewSrc: "/hero/astronaut-preview.webp",
     previewLabel: "07 / FLIGHT PROTOCOL",
   },
   {
@@ -50,7 +50,7 @@ const NAV_LINKS = [
   {
     href: "#faq",
     label: "FAQ",
-    previewSrc: "/assets/tit-campus.jpeg",
+    previewSrc: "/assets/tit-campus.webp",
     previewLabel: "11 / OPEN CHANNEL",
   },
 ] as const;

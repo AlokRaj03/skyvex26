@@ -25,7 +25,7 @@ export const SKYVEX_PARTNERS: Partner[] = [
   {
     id: "coding-thinker",
     name: "Coding Thinker",
-    logo: "/assets/coding-thinker-logo.png",
+    logo: "/assets/coding-thinker-logo.webp",
     category: "Sponsored By",
     description:
       "Official Prize Partner, supporting student innovation and startup building at SKYVEX '26.",

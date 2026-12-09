@@ -455,34 +455,57 @@ export function SmoothScrollManager() {
           );
         }
 
-        // Subtle continuous space float on astronaut & orbital planets
+        // Continuous space float on astronaut & orbital planets, paused when off-screen
+        const aboutFloatTweens: gsap.core.Tween[] = [];
         const astronautImg = document.querySelector<HTMLElement>(
           ".about-astronaut-img"
         );
         if (astronautImg) {
-          gsap.to(astronautImg, {
-            y: -11,
-            rotation: 1.8,
-            duration: 4.2,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-          });
+          aboutFloatTweens.push(
+            gsap.to(astronautImg, {
+              y: -11,
+              rotation: 1.8,
+              duration: 4.2,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              paused: true,
+            })
+          );
         }
 
         const stationOrbs = gsap.utils.toArray<HTMLElement>(
           ".about-mission-section .mission-station-orb-wrap"
         );
         stationOrbs.forEach((orb, idx) => {
-          gsap.to(orb, {
-            y: idx % 2 === 0 ? -7 : -9,
-            duration: 3.1 + idx * 0.35,
-            delay: idx * 0.25,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-          });
+          aboutFloatTweens.push(
+            gsap.to(orb, {
+              y: idx % 2 === 0 ? -7 : -9,
+              duration: 3.1 + idx * 0.35,
+              delay: idx * 0.25,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              paused: true,
+            })
+          );
         });
+
+        const aboutTriggerEl = document.querySelector<HTMLElement>(
+          ".about-mission-section"
+        );
+        if (aboutTriggerEl && aboutFloatTweens.length > 0) {
+          ScrollTrigger.create({
+            trigger: aboutTriggerEl,
+            start: "top bottom",
+            end: "bottom top",
+            onToggle: (self) => {
+              aboutFloatTweens.forEach((t) =>
+                self.isActive ? t.resume() : t.pause()
+              );
+            },
+          });
+        }
 
         // Scrub dotted rocket trajectory across 04 / Launch Window timeline
         const trajectory = document.querySelector<HTMLElement>(
