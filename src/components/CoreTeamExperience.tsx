@@ -363,6 +363,7 @@ export function CoreTeamExperience() {
         ref={dialogRef}
         className="bio-dialog"
         id="bio-dialog"
+        data-lenis-prevent
         aria-labelledby="bio-dialog-name"
         aria-describedby="bio-dialog-description"
         onClose={() => setBioOpen(false)}

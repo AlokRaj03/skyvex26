@@ -16,6 +16,7 @@ export function RegistrationButton({
         href={SKYVEX_DATA.unstopEventUrl}
         target="_blank"
         rel="noopener noreferrer"
+        data-magnetic
       >
         {label}
       </a>

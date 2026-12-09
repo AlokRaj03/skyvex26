@@ -250,61 +250,14 @@ export default function HomePage() {
 
       <main id="main" tabIndex={-1}>
         {/* Hero */}
-        <section id="top" className="hero-section">
-          <div className="hero-inner">
-            <div className="launch-lockup">
-              <p className="launch-eyebrow">
-                {`FLIGHT 26     /     EARTH DEPARTURE     /     BHOPAL, INDIA`}
-              </p>
-              <h1 className="hero-wordmark">SKYVEX &rsquo;26</h1>
-              <p className="hero-title-line">National Startup</p>
-              <p className="hero-title-line hero-title-line--mist">
-                Hackathon.
-              </p>
-            </div>
-
-            <HeroStage />
-
-            <div className="flight-briefing">
-              <div className="event-briefing-copy">
-                <p className="event-briefing-lede">
-                  A 24-hour offline hackathon for student teams of 3–4 at TIT
-                  Bhopal. Turn a real problem into a working solution and pitch
-                  it to judges.
-                </p>
-                <p className="event-briefing-meta">
-                  {`ONLINE ELIMINATION  /  ONE PPTX OR PDF PITCH DECK`}
-                </p>
-              </div>
-
-              <div className="launch-actions">
-                <div className="hero-actions">
-                  <span data-registration-slot>
-                    <RegistrationButton />
-                  </span>
-                  <a className="btn-secondary" href="#themes">
-                    Explore tracks <span aria-hidden="true">&#8599;</span>
-                  </a>
-                </div>
-                <div className="prize-announcement">
-                  <span className="prize-announcement-amount">
-                    {SKYVEX_DATA.prizePool}
-                  </span>
-                  <div className="prize-announcement-meta">
-                    <p>Total prize pool</p>
-                    <p>
-                      Official prize partner:{" "}
-                      <span data-prize-partner-name>{prizePartnerName}</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <HeroStage prizePartnerName={prizePartnerName} />
 
         {/* Event at a glance */}
-        <section className="figures-bar" aria-label="Event figures">
+        <section
+          id="figures-bar"
+          className="figures-bar"
+          aria-label="Event figures"
+        >
           <div className="figures-inner">
             <div className="figure-item">
               <strong>24 hours</strong>
@@ -413,7 +366,11 @@ export default function HomePage() {
               </div>
 
               <div className="crew-right">
-                <div className="crew-helmets-wrap">
+                <div
+                  className="crew-helmets-wrap"
+                  data-scroll
+                  data-scroll-speed="0.05"
+                >
                   <img
                     className="crew-helmets"
                     src="/figma/67e07.svg"
@@ -552,7 +509,12 @@ export default function HomePage() {
               <h2 className="display-h2">Dates to know.</h2>
             </div>
 
-            <div className="trajectory-wrap" aria-hidden="true">
+            <div
+              className="trajectory-wrap"
+              data-scroll
+              data-scroll-speed="0.04"
+              aria-hidden="true"
+            >
               <img className="trajectory-img" src="/figma/445df.svg" alt="" />
             </div>
 
@@ -811,6 +773,8 @@ export default function HomePage() {
             className="lunar-backdrop"
             src="/figma/95755.svg"
             alt=""
+            data-scroll
+            data-scroll-speed="-0.1"
             aria-hidden="true"
           />
           <div className="section-container prizes-inner">
@@ -983,6 +947,8 @@ export default function HomePage() {
           <div className="section-container">
             <div className="deep-space-window" aria-hidden="true">
               <svg
+                data-scroll
+                data-scroll-speed="-0.06"
                 viewBox="0 0 1296 320"
                 fill="none"
                 preserveAspectRatio="xMidYMid slice"
@@ -1027,8 +993,9 @@ export default function HomePage() {
                   />
                 ))}
                 {/* Lift-off rocket */}
-                <g transform="translate(500.5, 12.5)">
+                <g className="final-rocket-group" transform="translate(500.5, 12.5)">
                   <path
+                    className="final-rocket-exhaust"
                     d="M147.5 182 L132 268 Q147.5 250 163 268 Z"
                     fill="url(#rocket-exhaust)"
                   />

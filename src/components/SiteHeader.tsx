@@ -5,14 +5,54 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { RegistrationButton } from "@/components/RegistrationButton";
 
 const NAV_LINKS = [
-  { href: "#about", label: "About" },
-  { href: "#rounds", label: "Rounds" },
-  { href: "#themes", label: "Tracks" },
-  { href: "#timeline", label: "Timeline" },
-  { href: "#schedule", label: "Schedule" },
-  { href: "#guidelines", label: "Rules" },
-  { href: "#partners-showcase", label: "Partners" },
-  { href: "#faq", label: "FAQ" },
+  {
+    href: "#about",
+    label: "About",
+    previewSrc: "/hero/earth-space.jpg",
+    previewLabel: "01 / MISSION BRIEFING",
+  },
+  {
+    href: "#rounds",
+    label: "Rounds",
+    previewSrc: "/hero/astronaut-preview.jpg",
+    previewLabel: "05 / FLIGHT STAGES",
+  },
+  {
+    href: "#themes",
+    label: "Tracks",
+    previewSrc: "/hero/earth-space.jpg",
+    previewLabel: "03 / ORBITAL TRACKS",
+  },
+  {
+    href: "#timeline",
+    label: "Timeline",
+    previewSrc: "/assets/tit-campus-gate.jpeg",
+    previewLabel: "04 / LAUNCH WINDOW",
+  },
+  {
+    href: "#schedule",
+    label: "Schedule",
+    previewSrc: "/assets/tit-main-building.png",
+    previewLabel: "06 / ON CAMPUS",
+  },
+  {
+    href: "#guidelines",
+    label: "Rules",
+    previewSrc: "/hero/astronaut-preview.jpg",
+    previewLabel: "07 / FLIGHT PROTOCOL",
+  },
+  {
+    href: "#partners-showcase",
+    label: "Partners",
+    previewSrc: "/figma/a98cc.png",
+    previewLabel: "09 / GROUND CONTROL",
+  },
+  {
+    href: "#faq",
+    label: "FAQ",
+    previewSrc: "/assets/tit-campus.jpeg",
+    previewLabel: "11 / OPEN CHANNEL",
+  },
 ] as const;
 
 export function SiteHeader() {
@@ -52,12 +92,16 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <BrandLogo href="#top" />
+        <div className="brand-divider-wrap">
+          <BrandLogo href="#top" />
+          <span className="header-vertical-rule" aria-hidden="true" />
+        </div>
 
         <nav
           id="main-nav"
           className={menuOpen ? "main-nav open" : "main-nav"}
           aria-label="Main navigation"
+          data-lenis-prevent
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("a")) {
               setMenuOpen(false);
@@ -65,17 +109,22 @@ export function SiteHeader() {
           }}
         >
           {NAV_LINKS.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a
+              key={item.href}
+              href={item.href}
+              data-preview-src={item.previewSrc}
+              data-preview-label={item.previewLabel}
+            >
               {item.label}
             </a>
           ))}
           <div className="nav-mobile-register" data-registration-slot>
-            <RegistrationButton />
+            <RegistrationButton label={"REGISTER NOW \u2197"} />
           </div>
         </nav>
 
         <div className="header-actions" data-registration-slot>
-          <RegistrationButton />
+          <RegistrationButton label={"REGISTER NOW \u2197"} />
           <button
             ref={menuButtonRef}
             className="menu-toggle"

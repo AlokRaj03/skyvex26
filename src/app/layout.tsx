@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Sora, Space_Grotesk } from "next/font/google";
+import "locomotive-scroll/dist/locomotive-scroll.css";
 import { BodyClassManager } from "@/components/BodyClassManager";
+import { MissionCursor } from "@/components/MissionCursor";
+import { SmoothScrollManager } from "@/components/SmoothScrollManager";
 import "@/styles/globals.css";
 
 const sora = Sora({
@@ -37,13 +40,7 @@ export const viewport: Viewport = {
 const INTRO_PREPAINT_SCRIPT = `(() => {
   if (window.location.pathname !== "/") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  try {
-    if (window.sessionStorage.getItem("skyvex26-intro-seen") === "true") return;
-    window.sessionStorage.setItem("skyvex26-intro-seen", "true");
-    document.documentElement.classList.add("opening-intro-pending");
-  } catch (error) {
-    console.warn("SKYVEX intro skipped because session storage is unavailable.", error);
-  }
+  document.documentElement.classList.add("opening-intro-pending");
 })();`;
 
 export default function RootLayout({
@@ -62,6 +59,8 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning>
         <BodyClassManager />
+        <MissionCursor />
+        <SmoothScrollManager />
         {children}
       </body>
     </html>
