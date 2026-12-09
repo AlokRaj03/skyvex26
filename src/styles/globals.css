@@ -196,10 +196,16 @@ html.opening-intro-pending .hero-scroll-cue {
 }
 
 /* Custom Targeting Reticle & Three.js Distorted Media Cursor */
-body.has-custom-cursor,
-body.has-custom-cursor a,
-body.has-custom-cursor button {
-  cursor: none;
+@media (min-width: 769px) and (any-pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor [role="button"],
+  body.has-custom-cursor [role="tab"],
+  body.has-custom-cursor [data-magnetic],
+  body.has-custom-cursor [data-preview-src] {
+    cursor: none;
+  }
 }
 
 .mission-cursor-layer {
@@ -316,11 +322,13 @@ body.has-custom-cursor button {
   text-transform: uppercase;
 }
 
-@media (max-width: 768px), (pointer: coarse) {
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
   .mission-cursor-layer {
     display: none !important;
   }
+}
 
+@media (max-width: 768px), (pointer: coarse) {
   .opening-skip--corner {
     top: 18px;
     right: 20px;

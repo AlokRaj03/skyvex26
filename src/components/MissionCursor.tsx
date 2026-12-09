@@ -50,14 +50,12 @@ export function MissionCursor() {
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
-    const reducedMotion = window.matchMedia(
+    const pointerViewportQuery = window.matchMedia(
+      "(min-width: 769px) and (any-pointer: fine)"
+    );
+    const reducedMotionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (!isFinePointer || reducedMotion) {
-      return;
-    }
+    );
 
     const rootEl = rootRef.current;
     const reticle = reticleRef.current;
@@ -70,8 +68,7 @@ export function MissionCursor() {
       return;
     }
 
-    document.body.classList.add("has-custom-cursor");
-
+    let isEnabled = false;
     let pointerX = window.innerWidth * 0.5;
     let pointerY = window.innerHeight * 0.5;
     let reticleX = pointerX;
@@ -152,9 +149,30 @@ export function MissionCursor() {
     }
 
     function scheduleTick() {
-      if (!rafId && !document.hidden) {
+      if (isEnabled && !rafId && !document.hidden) {
         rafId = window.requestAnimationFrame(tick);
       }
+    }
+
+    function clearDetachedMagnetic() {
+      if (activeMagneticEl && !activeMagneticEl.isConnected) {
+        gsap.killTweensOf(activeMagneticEl);
+        activeMagneticEl = null;
+        reticle?.classList.remove("is-locked", "is-hover", "is-pressed");
+      }
+    }
+
+    function revealAt(x: number, y: number) {
+      if (!isEnabled) return;
+      pointerX = x;
+      pointerY = y;
+      if (!hasMoved) {
+        hasMoved = true;
+        reticleX = pointerX;
+        reticleY = pointerY;
+      }
+      rootEl?.classList.add("is-visible");
+      scheduleTick();
     }
 
     function setPreviewImage(src: string, caption?: string) {
@@ -232,15 +250,9 @@ export function MissionCursor() {
     }
 
     function handlePointerMove(event: PointerEvent) {
-      if (event.pointerType !== "mouse") return;
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      if (!hasMoved) {
-        hasMoved = true;
-        reticleX = pointerX;
-        reticleY = pointerY;
-        rootEl?.classList.add("is-visible");
-      }
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+      revealAt(event.clientX, event.clientY);
 
       if (activeMagneticEl) {
         const rect = activeMagneticEl.getBoundingClientRect();
@@ -255,11 +267,19 @@ export function MissionCursor() {
           ease: "power2.out",
         });
       }
-
-      scheduleTick();
     }
 
-    function handlePointerOver(event: MouseEvent) {
+    function handlePointerEnter(event: PointerEvent) {
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+      revealAt(event.clientX, event.clientY);
+    }
+
+    function handlePointerOver(event: PointerEvent) {
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+      revealAt(event.clientX, event.clientY);
+
       const target = event.target as HTMLElement | null;
       if (!target) return;
 
@@ -295,7 +315,10 @@ export function MissionCursor() {
       }
     }
 
-    function handlePointerOut(event: MouseEvent) {
+    function handlePointerOut(event: PointerEvent) {
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+
       const target = event.target as HTMLElement | null;
       const related = event.relatedTarget as HTMLElement | null;
       if (!target) return;
@@ -316,7 +339,9 @@ export function MissionCursor() {
         reticle?.classList.remove("is-locked");
       }
 
-      const interactive = target.closest("a, button, [role='tab']");
+      const interactive = target.closest(
+        "a, button, [role='tab'], [data-preview-src]"
+      );
       if (interactive && (!related || !interactive.contains(related))) {
         reticle?.classList.remove("is-hover");
       }
@@ -331,15 +356,24 @@ export function MissionCursor() {
     }
 
     function handleWindowLeave() {
+      hasMoved = false;
       rootEl?.classList.remove("is-visible");
+      reticle?.classList.remove("is-hover", "is-locked", "is-pressed");
       hidePreview();
       if (activeMagneticEl) {
-        gsap.to(activeMagneticEl, { x: 0, y: 0, duration: 0.35 });
+        if (activeMagneticEl.isConnected) {
+          gsap.to(activeMagneticEl, { x: 0, y: 0, duration: 0.35 });
+        } else {
+          gsap.killTweensOf(activeMagneticEl);
+        }
         activeMagneticEl = null;
       }
     }
 
-    function handlePointerDown() {
+    function handlePointerDown(event: PointerEvent) {
+      if (!isEnabled || event.pointerType === "touch") return;
+      clearDetachedMagnetic();
+      revealAt(event.clientX, event.clientY);
       reticle?.classList.add("is-pressed");
     }
 
@@ -347,9 +381,16 @@ export function MissionCursor() {
       reticle?.classList.remove("is-pressed");
     }
 
+    function handleVisibilityChange() {
+      if (!document.hidden && previewVisible && isEnabled) {
+        scheduleTick();
+      }
+    }
+
     function tick(time: number) {
       rafId = 0;
-      if (document.hidden) return;
+      if (!isEnabled || document.hidden) return;
+      clearDetachedMagnetic();
 
       reticleX += (pointerX - reticleX) * 0.21;
       reticleY += (pointerY - reticleY) * 0.21;
@@ -385,22 +426,66 @@ export function MissionCursor() {
       }
     }
 
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    document.addEventListener("mouseover", handlePointerOver);
-    document.addEventListener("mouseout", handlePointerOut);
-    document.addEventListener("mouseleave", handleWindowLeave);
-    window.addEventListener("pointerdown", handlePointerDown);
-    window.addEventListener("pointerup", handlePointerUp);
+    function enableCursor() {
+      if (isEnabled) return;
+      isEnabled = true;
+      document.body.classList.add("has-custom-cursor");
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      document.documentElement.addEventListener(
+        "pointerenter",
+        handlePointerEnter,
+        { passive: true }
+      );
+      document.addEventListener("pointerover", handlePointerOver);
+      document.addEventListener("pointerout", handlePointerOut);
+      document.addEventListener("mouseleave", handleWindowLeave);
+      window.addEventListener("blur", handleWindowLeave);
+      window.addEventListener("pointerdown", handlePointerDown);
+      window.addEventListener("pointerup", handlePointerUp);
+      window.addEventListener("pointercancel", handlePointerUp);
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
 
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+    function disableCursor() {
+      if (!isEnabled) return;
+      isEnabled = false;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      handleWindowLeave();
       document.body.classList.remove("has-custom-cursor");
       window.removeEventListener("pointermove", handlePointerMove);
-      document.removeEventListener("mouseover", handlePointerOver);
-      document.removeEventListener("mouseout", handlePointerOut);
+      document.documentElement.removeEventListener(
+        "pointerenter",
+        handlePointerEnter
+      );
+      document.removeEventListener("pointerover", handlePointerOver);
+      document.removeEventListener("pointerout", handlePointerOut);
       document.removeEventListener("mouseleave", handleWindowLeave);
+      window.removeEventListener("blur", handleWindowLeave);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    }
+
+    function syncEnabledState() {
+      if (pointerViewportQuery.matches && !reducedMotionQuery.matches) {
+        enableCursor();
+      } else {
+        disableCursor();
+      }
+    }
+
+    syncEnabledState();
+    pointerViewportQuery.addEventListener("change", syncEnabledState);
+    reducedMotionQuery.addEventListener("change", syncEnabledState);
+
+    return () => {
+      pointerViewportQuery.removeEventListener("change", syncEnabledState);
+      reducedMotionQuery.removeEventListener("change", syncEnabledState);
+      disableCursor();
 
       textureCache.forEach((tex) => tex.dispose());
       textureCache.clear();
