@@ -42,6 +42,7 @@ export function SmoothScrollManager() {
     let isDisposed = false;
     let journeyInitialized = false;
     let resizeDebounce = 0;
+    let aboutPinTrigger: ScrollTrigger | null = null;
 
     const tickerMap = new Map<() => void, () => void>();
     const mainElement = document.getElementById("main");
@@ -110,11 +111,56 @@ export function SmoothScrollManager() {
       if (!section) return;
 
       event.preventDefault();
+      if (hash === "#about" && aboutPinTrigger) {
+        locomotive.scrollTo(aboutPinTrigger.start + 4, {
+          duration: 1.25,
+          easing: LIQUID_EASE,
+        });
+        return;
+      }
+
       locomotive.scrollTo(section, {
         offset: -80,
         duration: 1.35,
         easing: LIQUID_EASE,
       });
+    }
+
+    function handleMissionJump(event: Event) {
+      if (!locomotive) return;
+      const customEvent = event as CustomEvent<{ stageIndex: number }>;
+      const stageIdx = customEvent.detail?.stageIndex ?? 0;
+
+      if (aboutPinTrigger && aboutPinTrigger.end > aboutPinTrigger.start) {
+        const stops = [0.05, 0.26, 0.48, 0.68, 0.85];
+        const targetProgress = stops[stageIdx] ?? 0.05;
+        const targetY =
+          aboutPinTrigger.start +
+          targetProgress * (aboutPinTrigger.end - aboutPinTrigger.start);
+
+        locomotive.scrollTo(
+          Math.max(
+            aboutPinTrigger.start + 4,
+            Math.min(aboutPinTrigger.end - 8, targetY)
+          ),
+          {
+            duration: 1.05,
+            easing: LIQUID_EASE,
+          }
+        );
+        return;
+      }
+
+      const targetCard = document.querySelector<HTMLElement>(
+        `.mission-station-node[data-station-index="${stageIdx}"]`
+      );
+      if (targetCard) {
+        locomotive.scrollTo(targetCard, {
+          offset: -108,
+          duration: 1.05,
+          easing: LIQUID_EASE,
+        });
+      }
     }
 
     function setupScrollJourney() {
@@ -174,9 +220,124 @@ export function SmoothScrollManager() {
               0
             );
         }
+
+        // Pinned 5-Stage Space Exploration Sequence in 01 / About
+        const aboutSection = document.querySelector<HTMLElement>(
+          ".about-mission-section"
+        );
+        const aboutPin = document.querySelector<HTMLElement>(
+          ".about-mission-pin"
+        );
+        if (aboutSection && aboutPin) {
+          const orbitActive = aboutSection.querySelector<SVGPathElement>(
+            ".about-orbit-track-active"
+          );
+          let orbitLength = 1200;
+          if (orbitActive && typeof orbitActive.getTotalLength === "function") {
+            orbitLength = Math.max(100, orbitActive.getTotalLength());
+            gsap.set(orbitActive, {
+              strokeDasharray: orbitLength,
+              strokeDashoffset: orbitLength * 0.86,
+            });
+          }
+
+          // Earth entry scale 0.7 -> 1.0 prior to pinning under header
+          gsap.fromTo(
+            ".about-earth-scale-wrap",
+            { scale: 0.7 },
+            {
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: aboutSection,
+                start: "top 95%",
+                end: "top 80px",
+                scrub: 0.85,
+              },
+            }
+          );
+
+          let lastEmittedKey = "";
+          const missionTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: aboutPin,
+              start: "top 80px",
+              end: "+=235%",
+              pin: true,
+              scrub: 0.9,
+              anticipatePin: 1,
+              snap: {
+                snapTo: [0, 0.2, 0.4, 0.6, 0.8, 0.96],
+                duration: { min: 0.2, max: 0.45 },
+                delay: 0.08,
+                ease: "power2.out",
+              },
+              onUpdate: (self) => {
+                const p = self.progress;
+                aboutSection.dataset.missionProgress = p.toFixed(4);
+
+                const stageIdx =
+                  p < 0.19
+                    ? 0
+                    : p < 0.39
+                      ? 1
+                      : p < 0.59
+                        ? 2
+                        : p < 0.79
+                          ? 3
+                          : 4;
+                const overview = p >= 0.9;
+                const key = `${stageIdx}:${overview}`;
+                if (key !== lastEmittedKey) {
+                  lastEmittedKey = key;
+                  aboutSection.dispatchEvent(
+                    new CustomEvent("skyvex:mission-stage", {
+                      detail: { stageIndex: stageIdx, overview },
+                    })
+                  );
+                }
+              },
+            },
+          });
+
+          aboutPinTrigger = missionTl.scrollTrigger ?? null;
+
+          if (orbitActive) {
+            missionTl.to(
+              orbitActive,
+              { strokeDashoffset: 0, ease: "none", duration: 0.84 },
+              0
+            );
+          }
+
+          missionTl
+            .to(
+              ".about-astronaut-wrap",
+              { y: -16, x: 10, ease: "none", duration: 0.85 },
+              0
+            )
+            .fromTo(
+              ".mission-station-node--launch .mission-station-art",
+              { y: 0 },
+              { y: -12, ease: "power2.out", duration: 0.16 },
+              0.72
+            )
+            .fromTo(
+              ".mission-launch-ignition",
+              { opacity: 0.22, scale: 0.72 },
+              { opacity: 1, scale: 1.34, ease: "power2.out", duration: 0.16 },
+              0.72
+            )
+            .to(
+              ".about-earth-stage",
+              { scale: 0.86, y: -6, ease: "power2.out", duration: 0.12 },
+              0.88
+            );
+        }
       });
 
       scrollMm.add("(max-width: 900px)", () => {
+        aboutPinTrigger = null;
         const heroSection = document.querySelector<HTMLElement>(
           ".hero-cosmic-stage"
         );
@@ -204,27 +365,124 @@ export function SmoothScrollManager() {
             },
           });
         }
-      });
 
-      gsapCtx.add(() => {
-        // Scrub orbital rings across 01 / About stages while travelling past them
-        const aboutGrid = document.querySelector<HTMLElement>(".stage-grid");
-        if (aboutGrid) {
+        const aboutSection = document.querySelector<HTMLElement>(
+          ".about-mission-section"
+        );
+        if (aboutSection) {
           gsap.fromTo(
-            ".stage-card .planet-ring-wrap",
-            { rotate: -12 },
+            ".about-earth-scale-wrap",
+            { scale: 0.76 },
             {
-              rotate: 14,
+              scale: 1,
               ease: "none",
               scrollTrigger: {
-                trigger: aboutGrid,
-                start: "top bottom",
-                end: "bottom top",
+                trigger: ".about-earth-stage",
+                start: "top 92%",
+                end: "center center",
                 scrub: 0.85,
               },
             }
           );
+
+          const mobileStations = gsap.utils.toArray<HTMLElement>(
+            ".about-mission-section .mission-station-node"
+          );
+          mobileStations.forEach((node, idx) => {
+            ScrollTrigger.create({
+              trigger: node,
+              start: "top 72%",
+              end: "bottom 32%",
+              onEnter: () => {
+                aboutSection.dispatchEvent(
+                  new CustomEvent("skyvex:mission-stage", {
+                    detail: { stageIndex: idx, overview: false },
+                  })
+                );
+              },
+              onEnterBack: () => {
+                aboutSection.dispatchEvent(
+                  new CustomEvent("skyvex:mission-stage", {
+                    detail: { stageIndex: idx, overview: false },
+                  })
+                );
+              },
+            });
+          });
         }
+      });
+
+      gsapCtx.add(() => {
+        // Masked headline character reveal + ambient station float inside 01 / About
+        const aboutHeadline = document.querySelector<HTMLElement>(
+          ".about-mission-headline"
+        );
+        if (aboutHeadline) {
+          gsap.from(".about-mission-headline .about-char", {
+            yPercent: 112,
+            opacity: 0,
+            duration: 0.62,
+            stagger: 0.016,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: aboutHeadline,
+              start: "top 88%",
+              once: true,
+              onEnter: () => {
+                aboutHeadline
+                  .querySelector(".about-word-wrap--accent")
+                  ?.classList.add("is-lit");
+              },
+            },
+          });
+
+          gsap.from(
+            ".about-briefing-copy .about-telemetry-bar, .about-briefing-copy .about-lead-copy, .about-briefing-copy .about-sub-copy",
+            {
+              y: 20,
+              opacity: 0,
+              duration: 0.68,
+              stagger: 0.09,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: aboutHeadline,
+                start: "top 86%",
+                once: true,
+              },
+            }
+          );
+        }
+
+        // Subtle continuous space float on astronaut & orbital planets
+        const astronautImg = document.querySelector<HTMLElement>(
+          ".about-astronaut-img"
+        );
+        if (astronautImg) {
+          gsap.to(astronautImg, {
+            y: -11,
+            rotation: 1.8,
+            duration: 4.2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          });
+        }
+
+        const stationOrbs = gsap.utils.toArray<HTMLElement>(
+          ".about-mission-section .mission-station-orb-wrap"
+        );
+        stationOrbs.forEach((orb, idx) => {
+          gsap.to(orb, {
+            y: idx % 2 === 0 ? -7 : -9,
+            duration: 3.1 + idx * 0.35,
+            delay: idx * 0.25,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          });
+        });
 
         // Scrub dotted rocket trajectory across 04 / Launch Window timeline
         const trajectory = document.querySelector<HTMLElement>(
@@ -320,7 +578,6 @@ export function SmoothScrollManager() {
           item: string;
           stagger?: number;
         }[] = [
-          { container: ".stage-grid", item: ".stage-card", stagger: 0.065 },
           { container: ".crew-split", item: ":scope > div", stagger: 0.1 },
           { container: ".tracks-row-top", item: ".track-card", stagger: 0.08 },
           {
@@ -460,12 +717,14 @@ export function SmoothScrollManager() {
     }
 
     document.addEventListener("click", handleAnchorClick);
+    window.addEventListener("skyvex:mission-jump", handleMissionJump);
     void initLocomotive();
 
     return () => {
       isDisposed = true;
       window.clearTimeout(resizeDebounce);
       document.removeEventListener("click", handleAnchorClick);
+      window.removeEventListener("skyvex:mission-jump", handleMissionJump);
       bodyObserver?.disconnect();
       htmlObserver?.disconnect();
       contentResizeObserver?.disconnect();

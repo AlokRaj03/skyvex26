@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AboutMissionSequence } from "@/components/AboutMissionSequence";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { HeroStage } from "@/components/HeroStage";
 import { OpeningIntro } from "@/components/OpeningIntro";
@@ -15,55 +16,6 @@ import { SKYVEX_DATA } from "@/data/event";
 import { SKYVEX_PARTNERS } from "@/data/partners";
 import { SKYVEX_PEOPLE } from "@/data/people";
 import "@/styles/people.css";
-
-const ABOUT_STAGES = [
-  {
-    num: "01",
-    title: "Online ideation",
-    description:
-      "Choose a theme, identify a target user, validate the problem, and submit the idea.",
-    sphereSrc: "/figma/dec4d.svg",
-    bandsSrc: "/figma/ac6cf.svg",
-    ringSrc: "/figma/47203.svg",
-  },
-  {
-    num: "02",
-    title: "Online founder bootcamp",
-    description:
-      "Shortlisted teams learn how to scope, deploy, and pitch an MVP.",
-    sphereSrc: "/figma/41484.svg",
-    bandsSrc: "/figma/62270.svg",
-    ringSrc: "/figma/05a68.svg",
-  },
-  {
-    num: "03",
-    title: "On-campus MVP build",
-    description:
-      "Build and deploy the product during a 24-hour sprint with mentors.",
-    sphereSrc: "/figma/9b8cd.svg",
-    bandsSrc: "/figma/b5a3b.svg",
-    ringSrc: "/figma/47203.svg",
-  },
-  {
-    num: "04",
-    title: "Expo and pitch",
-    description:
-      "Demonstrate the product to judges. The top 10 teams advance to the final pitch.",
-    sphereSrc: "/figma/00c7a.svg",
-    bandsSrc: "/figma/245e2.svg",
-    ringSrc: "/figma/05a68.svg",
-  },
-  {
-    num: "05",
-    title: "Launch phase",
-    description:
-      "Selected teams receive further mentoring and a Demo Day opportunity at TIT. Dates will be announced.",
-    optional: true,
-    sphereSrc: "/figma/fc3cd.svg",
-    bandsSrc: "/figma/c83f7.svg",
-    ringSrc: "/figma/47203.svg",
-  },
-] as const;
 
 const TRACK_VISUALS = [
   {
@@ -283,57 +235,7 @@ export default function HomePage() {
         </section>
 
         {/* 01 / About */}
-        <section id="about" className="band-midnight">
-          <div className="section-container">
-            <div className="mission-chapter">
-              <span className="beacon-dot" aria-hidden="true" />
-              <p>01 &nbsp; / &nbsp; MISSION BRIEFING &nbsp;·&nbsp; EARTH</p>
-            </div>
-
-            <div className="about-stack">
-              <div className="about-copy-block">
-                <div className="section-heading-stack">
-                  <p className="section-kicker">01 &nbsp; / &nbsp; ABOUT</p>
-                  <h2 className="display-h2">
-                    Build for users.
-                    <br />
-                    Launch for real.
-                  </h2>
-                </div>
-                <p className="about-lead-copy">
-                  Teams choose their own problem, gather evidence from potential
-                  users, and develop a public MVP with a business model.
-                </p>
-                <p className="section-intro-copy">
-                  The event welcomes first-time hackathon participants and
-                  students from engineering and other UG or PG programs.
-                </p>
-              </div>
-
-              <div className="stage-grid">
-                {ABOUT_STAGES.map((stage) => (
-                  <article key={stage.num} className="stage-card">
-                    <OrbitalPlanet
-                      variant="stage"
-                      sphereSrc={stage.sphereSrc}
-                      bandsSrc={stage.bandsSrc}
-                      ringSrc={stage.ringSrc}
-                      moonSrc="/figma/ba61a.svg"
-                    />
-                    <p className="stage-num">{stage.num}</p>
-                    <div className="stage-detail">
-                      <h3>{stage.title}</h3>
-                      <p>{stage.description}</p>
-                      {"optional" in stage && stage.optional ? (
-                        <p className="stage-optional">OPTIONAL STAGE</p>
-                      ) : null}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+        <AboutMissionSequence />
 
         {/* 02 / Crew Manifest — Judges & Mentors */}
         <section
