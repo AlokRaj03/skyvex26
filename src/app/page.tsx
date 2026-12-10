@@ -3,8 +3,9 @@ import { AboutMissionSequence } from "@/components/AboutMissionSequence";
 import { CrewManifestSection } from "@/components/CrewManifestSection";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { HeroStage } from "@/components/HeroStage";
+import { LaunchWindowSection } from "@/components/LaunchWindowSection";
 import { OpeningIntro } from "@/components/OpeningIntro";
-import { OrbitalPlanet } from "@/components/OrbitalPlanet";
+import { OrbitalTracksSection } from "@/components/OrbitalTracksSection";
 import { PartnerShowcase } from "@/components/PartnerShowcase";
 import { RegistrationButton } from "@/components/RegistrationButton";
 import { ScheduleTabs } from "@/components/ScheduleTabs";
@@ -14,45 +15,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { VenueCarousel } from "@/components/VenueCarousel";
 import { SKYVEX_DATA } from "@/data/event";
 import { SKYVEX_PARTNERS } from "@/data/partners";
+import "@/styles/launch.css";
 import "@/styles/people.css";
-
-const TRACK_VISUALS = [
-  {
-    sphereSrc: "/figma/89bf5.svg",
-    bandsSrc: "/figma/ac0b2.svg",
-    ringSrc: "/figma/61470.svg",
-    iconSrc: "/figma/38513.svg",
-    featured: true,
-  },
-  {
-    sphereSrc: "/figma/2d734.svg",
-    bandsSrc: "/figma/95140.svg",
-    ringSrc: "/figma/4b055.svg",
-    iconSrc: "/figma/f4218.svg",
-    featured: false,
-  },
-  {
-    sphereSrc: "/figma/f3d9a.svg",
-    bandsSrc: "/figma/18225.svg",
-    ringSrc: "/figma/61470.svg",
-    iconSrc: "/figma/d594c.svg",
-    featured: false,
-  },
-  {
-    sphereSrc: "/figma/c9f7b.svg",
-    bandsSrc: "/figma/4af08.svg",
-    ringSrc: "/figma/4b055.svg",
-    iconSrc: "/figma/16c79.svg",
-    featured: false,
-  },
-  {
-    sphereSrc: "/figma/e2a75.svg",
-    bandsSrc: "/figma/350f6.svg",
-    ringSrc: "/figma/61470.svg",
-    iconSrc: "/figma/99473.svg",
-    featured: false,
-  },
-] as const;
+import "@/styles/tracks.css";
 
 const JUDGING_CRITERIA = [
   "Working product",
@@ -182,13 +147,6 @@ export default function HomePage() {
   const prizePartnerName =
     prizePartner?.name ?? SKYVEX_DATA.officialPrizePartner;
 
-  const tracks = SKYVEX_DATA.themes.map(([title, description], index) => ({
-    indexLabel: String(index + 1).padStart(2, "0"),
-    title,
-    description,
-    ...TRACK_VISUALS[index],
-  }));
-
   return (
     <>
       <a className="skip-link" href="#main">
@@ -239,146 +197,10 @@ export default function HomePage() {
         <CrewManifestSection />
 
         {/* 03 / Orbital Tracks */}
-        <section id="themes" className="band-midnight">
-          <div className="section-container">
-            <div className="mission-chapter">
-              <span className="beacon-dot" aria-hidden="true" />
-              <p>03 &nbsp; / &nbsp; ORBITAL TRACKS</p>
-            </div>
-
-            <div className="section-heading-stack">
-              <p className="section-kicker">
-                02 &nbsp; / &nbsp; INNOVATION TRACKS
-              </p>
-              <h2 className="display-h2">Choose your track.</h2>
-              <p className="section-intro-copy">
-                Pick a track, find a problem worth solving, and shape a solution
-                around real users. The full problem statement catalogue will be
-                announced soon.
-              </p>
-            </div>
-
-            <div id="theme-grid" className="tracks-bento">
-              <div className="tracks-row-top">
-                {tracks.slice(0, 2).map((track) => (
-                  <article
-                    key={track.title}
-                    className={
-                      track.featured
-                        ? "track-card track-card--featured"
-                        : "track-card"
-                    }
-                  >
-                    <OrbitalPlanet
-                      variant="track"
-                      sphereSrc={track.sphereSrc}
-                      bandsSrc={track.bandsSrc}
-                      ringSrc={track.ringSrc}
-                      moonSrc="/figma/8db19.svg"
-                    />
-                    <div className="track-marker">
-                      <img
-                        className="track-icon"
-                        src={track.iconSrc}
-                        alt=""
-                        aria-hidden="true"
-                      />
-                      <span className="track-index">{track.indexLabel}</span>
-                    </div>
-                    <h3>{track.title}</h3>
-                    <p>{track.description}</p>
-                  </article>
-                ))}
-              </div>
-
-              <div className="tracks-row-bottom">
-                {tracks.slice(2).map((track) => (
-                  <article key={track.title} className="track-card">
-                    <OrbitalPlanet
-                      variant="track"
-                      sphereSrc={track.sphereSrc}
-                      bandsSrc={track.bandsSrc}
-                      ringSrc={track.ringSrc}
-                      moonSrc="/figma/8db19.svg"
-                    />
-                    <div className="track-marker">
-                      <img
-                        className="track-icon"
-                        src={track.iconSrc}
-                        alt=""
-                        aria-hidden="true"
-                      />
-                      <span className="track-index">{track.indexLabel}</span>
-                    </div>
-                    <h3>{track.title}</h3>
-                    <p>{track.description}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-
-            <div className="recognitions-panel">
-              <h3>Special recognitions</h3>
-              <div id="recognition-list" className="recognitions-chips">
-                {SKYVEX_DATA.specialRecognitions.map((item) => (
-                  <span key={item} className="mission-chip">
-                    {item}
-                  </span>
-                ))}
-              </div>
-              <p className="recognitions-note">
-                Bring your own idea within one of these five tracks. The
-                complete problem statement catalogue is coming soon.
-              </p>
-              <p className="recognitions-micro">
-                Cash values and sponsor challenge tracks to be confirmed.
-              </p>
-            </div>
-          </div>
-        </section>
+        <OrbitalTracksSection />
 
         {/* 04 / Launch Window — Timeline */}
-        <section id="timeline" className="band-surface">
-          <div className="section-container">
-            <div className="mission-chapter">
-              <span className="beacon-dot" aria-hidden="true" />
-              <p>04 &nbsp; / &nbsp; LAUNCH WINDOW</p>
-            </div>
-
-            <div className="section-heading-stack">
-              <p className="section-kicker">03 &nbsp; / &nbsp; TIMELINE</p>
-              <h2 className="display-h2">Dates to know.</h2>
-            </div>
-
-            <div
-              className="trajectory-wrap"
-              data-scroll
-              data-scroll-speed="0.04"
-              aria-hidden="true"
-            >
-              <img className="trajectory-img" src="/figma/445df.svg" alt="" />
-            </div>
-
-            <div className="milestone-rail" id="timeline-list">
-              {SKYVEX_DATA.timeline.map((row, index) => (
-                <article key={row.milestone} className="milestone-item">
-                  <div className="milestone-divider" aria-hidden="true" />
-                  <p className="milestone-kicker">
-                    {String(index + 1).padStart(2, "0")} / MILESTONE
-                  </p>
-                  <p className="milestone-date">{row.date}</p>
-                  <p className="milestone-title">{row.milestone}</p>
-                  <p className="milestone-detail">{row.detail}</p>
-                </article>
-              ))}
-            </div>
-
-            <p className="timeline-footnote">
-              Submission deadline has a confirmed date only. Exact times will
-              use IST once announced.
-            </p>
-          </div>
-        </section>
+        <LaunchWindowSection />
 
         {/* 05 / Flight Stages — Rounds */}
         <section id="rounds" className="band-midnight">

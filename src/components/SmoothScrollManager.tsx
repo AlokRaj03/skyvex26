@@ -508,27 +508,6 @@ export function SmoothScrollManager() {
           });
         }
 
-        // Scrub dotted rocket trajectory across 04 / Launch Window timeline
-        const trajectory = document.querySelector<HTMLElement>(
-          ".trajectory-wrap"
-        );
-        if (trajectory) {
-          gsap.fromTo(
-            trajectory,
-            { clipPath: "inset(0 68% 0 0)" },
-            {
-              clipPath: "inset(0 0% 0 0)",
-              ease: "none",
-              scrollTrigger: {
-                trigger: trajectory,
-                start: "top 86%",
-                end: "top 34%",
-                scrub: 0.9,
-              },
-            }
-          );
-        }
-
         // Scrub lunar horizon climb into 08 / Lunar Payload
         const prizesSection = document.querySelector<HTMLElement>("#prizes");
         if (prizesSection) {
@@ -579,7 +558,7 @@ export function SmoothScrollManager() {
 
         // Staggered section & grid reveals
         const headingGroups = gsap.utils.toArray<HTMLElement>(
-          "#main > section:not(.hero-section):not(.figures-bar):not(#judges-and-mentors) .section-heading-stack, #main .prizes-inner .prize-pool-headline"
+          "#main > section:not(.hero-section):not(.figures-bar):not(#judges-and-mentors):not(#themes):not(#timeline) .section-heading-stack, #main .prizes-inner .prize-pool-headline"
         );
         headingGroups.forEach((heading) => {
           gsap.from(heading.children, {
@@ -602,17 +581,6 @@ export function SmoothScrollManager() {
           item: string;
           stagger?: number;
         }[] = [
-          { container: ".tracks-row-top", item: ".track-card", stagger: 0.08 },
-          {
-            container: ".tracks-row-bottom",
-            item: ".track-card",
-            stagger: 0.07,
-          },
-          {
-            container: ".milestone-rail",
-            item: ".milestone-item",
-            stagger: 0.07,
-          },
           { container: ".round-grid", item: ".round-capsule", stagger: 0.1 },
           { container: ".schedule-split", item: ":scope > div", stagger: 0.1 },
           { container: ".sessions-block", item: ".session-row", stagger: 0.05 },
@@ -653,7 +621,7 @@ export function SmoothScrollManager() {
         });
 
         const singleReveals = gsap.utils.toArray<HTMLElement>(
-          ".recognitions-panel, .submission-box, .rules-split, .eligibility-wrap, .coordinators-bar, .faq-split, .final-call-cta"
+          ".submission-box, .rules-split, .eligibility-wrap, .coordinators-bar, .faq-split, .final-call-cta"
         );
         singleReveals.forEach((el) => {
           gsap.from(el, {
