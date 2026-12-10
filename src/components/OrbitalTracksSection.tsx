@@ -57,8 +57,6 @@ function TrackBentoCard({
         onMouseEnter={onHoverEnter}
         onMouseLeave={onHoverLeave}
         dataMagnetic
-        dataPreviewSrc={track.previewSrc}
-        dataPreviewLabel={track.sectorCode}
         className={`track-card-holo${
           track.featured ? " track-card--featured" : ""
         }`}

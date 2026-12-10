@@ -17,8 +17,6 @@ interface TiltedHoloCardProps {
   onClick?: () => void;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
-  dataPreviewSrc?: string;
-  dataPreviewLabel?: string;
   dataMagnetic?: boolean;
   asButton?: boolean;
   ariaPressed?: boolean;
@@ -34,8 +32,6 @@ export function TiltedHoloCard({
   onClick,
   onMouseEnter,
   onMouseLeave,
-  dataPreviewSrc,
-  dataPreviewLabel,
   dataMagnetic = false,
   asButton = false,
   ariaPressed,
@@ -126,8 +122,6 @@ export function TiltedHoloCard({
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       data-magnetic={dataMagnetic ? "true" : undefined}
-      data-preview-src={dataPreviewSrc}
-      data-preview-label={dataPreviewLabel}
       className={`tilted-holo-card${active ? " is-active" : ""} ${className}`.trim()}
       style={style}
     >

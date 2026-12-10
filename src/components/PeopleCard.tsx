@@ -25,8 +25,6 @@ export function PeopleCard({
     <TiltedHoloCard
       accent={accent}
       maxTilt={7}
-      dataPreviewSrc={photoSrc}
-      dataPreviewLabel={`${profile.category.toUpperCase()} // ${profile.name.toUpperCase()}`}
       className="people-card people-card--holo"
     >
       <article className="people-card-inner">

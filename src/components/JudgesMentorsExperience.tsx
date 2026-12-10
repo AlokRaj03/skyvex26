@@ -38,13 +38,6 @@ function ClassifiedVisorCard({
   filterId: string;
   onWave: (entering: boolean) => void;
 }) {
-  const previewSrc =
-    slot.visorVariant === "alpha"
-      ? "/hero/astronaut-preview.webp"
-      : slot.visorVariant === "beta"
-        ? "/mission/planet-03.webp"
-        : "/mission/planet-04.webp";
-
   return (
     <TiltedHoloCard
       accent={slot.accent}
@@ -52,8 +45,6 @@ function ClassifiedVisorCard({
       onMouseEnter={() => onWave(true)}
       onMouseLeave={() => onWave(false)}
       dataMagnetic
-      dataPreviewSrc={previewSrc}
-      dataPreviewLabel={`${slot.code} // TO BE ANNOUNCED`}
       className="crew-classified-card"
     >
       <div className="crew-classified-top">

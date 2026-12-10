@@ -554,8 +554,6 @@ export function LaunchWindowSection() {
                     }}
                     onMouseLeave={() => triggerWave(false)}
                     dataMagnetic
-                    dataPreviewSrc={item.previewSrc}
-                    dataPreviewLabel={item.coordinates}
                     className="launch-milestone-card"
                   >
                     <div className="launch-card-top">

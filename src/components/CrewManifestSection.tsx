@@ -312,8 +312,6 @@ export function CrewManifestSection() {
                 className="btn-primary btn-crew-glow"
                 href="/judges-and-mentors"
                 data-magnetic="true"
-                data-preview-src="/hero/astronaut-preview.webp"
-                data-preview-label="02 // CREW MANIFEST"
               >
                 Explore crew manifest <span aria-hidden="true">&#8599;</span>
               </Link>
@@ -361,8 +359,6 @@ export function CrewManifestSection() {
                         }}
                         onMouseLeave={() => triggerWave(false)}
                         dataMagnetic
-                        dataPreviewSrc={pod.previewSrc}
-                        dataPreviewLabel={pod.previewLabel}
                         className="crew-visor-pod"
                       >
                         <div className="crew-pod-header">
