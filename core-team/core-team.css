@@ -1,9 +1,10 @@
 :root {
-  --team-black: #0d0d0d;
-  --team-charcoal: #171717;
-  --team-white: #f2f0e9;
-  --team-muted: #a9a69a;
-  --team-lime: #d3ff36;
+  --team-black: #030819;
+  --team-charcoal: #0b1834;
+  --team-white: #eaf3ff;
+  --team-muted: #9bb0cc;
+  --team-lime: #b6ff00;
+  --team-blue: #147bff;
 }
 
 html {
@@ -332,6 +333,7 @@ body.core-team-page {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .read-bio {
@@ -695,4 +697,77 @@ body.core-team-page {
     opacity: 1;
     transform: none;
   }
+}
+
+body.core-team-page {
+  background:
+    radial-gradient(ellipse at 80% 6%, rgba(57, 165, 255, .16), transparent 35rem),
+    var(--team-black);
+}
+
+.team-intro::before {
+  background-image:
+    linear-gradient(rgba(100, 169, 255, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 169, 255, .08) 1px, transparent 1px);
+}
+
+.team-intro::after {
+  background:
+    linear-gradient(30deg, transparent 49%, var(--team-blue) 50% 51%, transparent 52%) 0 0 / 100% 100%,
+    linear-gradient(150deg, transparent 49%, var(--team-lime) 50% 51%, transparent 52%) 0 0 / 100% 100%;
+}
+
+.portrait-card {
+  border-color: rgba(116, 179, 255, .2);
+  background: rgba(13, 35, 65, .78);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .24);
+}
+
+.portrait-card.is-active {
+  border-color: rgba(199, 255, 53, .9);
+  box-shadow: 0 0 30px rgba(57, 165, 255, .24), 0 0 42px rgba(199, 255, 53, .1);
+}
+
+.portrait-placeholder,
+.portrait-empty {
+  border-color: rgba(57, 165, 255, .5);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(57, 165, 255, .22), transparent 36%),
+    linear-gradient(145deg, #12365d, #081a32);
+}
+
+.member-link,
+.carousel-arrow,
+.bio-dialog,
+.bio-dialog-close {
+  border-color: rgba(116, 179, 255, .3);
+}
+
+.member-link:hover,
+.member-link:focus-visible,
+.carousel-arrow:hover,
+.carousel-arrow:focus-visible,
+.bio-dialog-close:hover,
+.bio-dialog-close:focus-visible {
+  border-color: var(--team-blue);
+  color: var(--team-blue);
+}
+
+.carousel-arrow {
+  background: rgba(13, 35, 65, .8);
+  color: var(--team-blue);
+  backdrop-filter: blur(12px);
+}
+
+.carousel-arrow:hover,
+.carousel-arrow:focus-visible {
+  background: var(--team-lime);
+  color: var(--team-black);
+}
+
+.bio-dialog {
+  background:
+    radial-gradient(circle at 100% 0, rgba(57, 165, 255, .16), transparent 38%),
+    linear-gradient(145deg, #102b4b, #071426);
+  box-shadow: 0 24px 100px rgba(0, 0, 0, .65), 0 0 36px rgba(57, 165, 255, .12);
 }

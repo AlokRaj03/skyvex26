@@ -2,7 +2,7 @@ const data = window.SKYVEX_DATA;
 
 function registrationMarkup(label = "Register Now") {
   if (data.unstopEventUrl) {
-    return `<a class="button" href="${data.unstopEventUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    return `<a class="button button-register" href="${data.unstopEventUrl}" target="_blank" rel="noopener noreferrer">${label}<span aria-hidden="true">→</span></a>`;
   }
   return '<span class="button registration-pending" aria-disabled="true">Registration Opening Soon</span>';
 }
@@ -20,6 +20,10 @@ function setMenuOpen(open) {
   menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   nav.classList.toggle("open", open);
   document.body.classList.toggle("menu-open", open);
+}
+
+if (!document.documentElement.classList.contains("opening-intro-pending")) {
+  document.body.classList.add("intro-reveal");
 }
 
 menuButton.addEventListener("click", () => {
@@ -41,12 +45,47 @@ mobileNavigation.addEventListener("change", () => {
   setMenuOpen(false);
 });
 
+const navigationLinks = [...nav.querySelectorAll('a[href^="#"]')];
+const navigationSections = navigationLinks
+  .map(link => document.querySelector(link.getAttribute("href")))
+  .filter(Boolean);
+
+if ("IntersectionObserver" in window) {
+  const navigationObserver = new IntersectionObserver(entries => {
+    const activeEntry = entries
+      .filter(entry => entry.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!activeEntry) return;
+
+    navigationLinks.forEach(link => {
+      const active = link.hash === `#${activeEntry.target.id}`;
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }, { rootMargin: "-25% 0px -60% 0px", threshold: [0, .2, .5] });
+  navigationSections.forEach(section => navigationObserver.observe(section));
+}
+
 document.getElementById("timeline-list").innerHTML = data.timeline.map((row, index) =>
   `<article class="timeline-card"><span class="timeline-number">${String(index + 1).padStart(2, "0")}</span><div><h3>${row.milestone}</h3><strong>${row.date}</strong><p>${row.detail}</p></div></article>`
 ).join("");
 
-document.getElementById("theme-grid").innerHTML = data.themes.map((theme, index) =>
-  `<article class="theme-card"><span>${String(index + 1).padStart(2, "0")}</span><h3>${theme[0]}</h3><p>${theme[1]}</p></article>`
+const trackIds = ["healthtech", "agriculture", "climatetech", "digital-trust", "education"];
+const trackIcons = [
+  '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 39 8.5 24.5a9 9 0 0 1 13-12.4L24 15l2.5-2.9a9 9 0 0 1 13 12.4L24 39Z"/><path d="M12 25h8l3-6 4 12 3-6h6"/></svg>',
+  '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42V20m0 9c-9 0-14-5-14-13 9 0 14 5 14 13Zm0-7c0-9 5-14 14-14 0 9-5 14-14 14Z"/><path d="M16 42h16"/></svg>',
+  '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c5 5 8 11 8 18s-3 13-8 18c-5-5-8-11-8-18s3-13 8-18Z"/><path d="m31 8 2-4 3 3 4-1-1 4 3 3-4 2"/></svg>',
+  '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 39 11v11c0 10-6 16-15 21C15 38 9 32 9 22V11l15-6Z"/><rect x="19" y="21" width="10" height="9" rx="2"/><path d="M21 21v-3a3 3 0 0 1 6 0v3"/></svg>',
+  '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m5 17 19-10 19 10-19 10L5 17Z"/><path d="M13 22v10c6 6 16 6 22 0V22M43 18v14"/><path d="M19 38h10"/></svg>'
+];
+const themeGrid = document.getElementById("theme-grid");
+const trackProblems = document.getElementById("track-problems");
+themeGrid.innerHTML = data.themes.map((theme, index) =>
+  `<a class="theme-card" href="#problem-statement-${trackIds[index]}" data-track-link><span class="theme-icon">${trackIcons[index]}</span><span class="theme-number">${String(index + 1).padStart(2, "0")}</span><h3>${theme[0]}</h3><span class="theme-card-link">View track <b aria-hidden="true">↗</b></span></a>`
+).join("");
+trackProblems.innerHTML = data.themes.map((theme, index) =>
+  `<article class="track-problem-card" id="problem-statement-${trackIds[index]}"><span class="track-problem-index">${String(index + 1).padStart(2, "0")} / TRACK</span><h3>${theme[0]}</h3><p>${theme[1]}</p><small>Official problem statements will be announced. Teams may bring their own idea for this track.</small></article>`
 ).join("");
 document.getElementById("recognition-list").innerHTML = data.specialRecognitions.map(item => `<strong>${item}</strong>`).join("");
 
@@ -258,4 +297,49 @@ if (venueCarousel) {
 
   showVenueSlide(0);
   startVenueCarousel();
+}
+
+const heroScene = document.getElementById("hero-scene");
+const canParallax = window.matchMedia("(hover: hover) and (pointer: fine)");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+if (heroScene && canParallax.matches && !reduceMotion.matches) {
+  const cube = heroScene.querySelector(".hero-cube");
+  heroScene.addEventListener("pointermove", event => {
+    const bounds = heroScene.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    heroScene.style.setProperty("--cube-x", `${x * 12}px`);
+    heroScene.style.setProperty("--cube-y", `${y * 10}px`);
+    heroScene.style.setProperty("--space-x", `${x * -8}px`);
+    heroScene.style.setProperty("--space-y", `${y * -6}px`);
+    cube.style.setProperty("--cube-tilt-x", `${y * -4}deg`);
+    cube.style.setProperty("--cube-tilt-y", `${x * 5}deg`);
+  });
+  heroScene.addEventListener("pointerleave", () => {
+    heroScene.style.setProperty("--cube-x", "0px");
+    heroScene.style.setProperty("--cube-y", "0px");
+    heroScene.style.setProperty("--space-x", "0px");
+    heroScene.style.setProperty("--space-y", "0px");
+    heroScene.querySelector(".hero-cube").style.setProperty("--cube-tilt-x", "0deg");
+    heroScene.querySelector(".hero-cube").style.setProperty("--cube-tilt-y", "0deg");
+  });
+}
+
+if ("IntersectionObserver" in window && !reduceMotion.matches) {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.removeAttribute("data-reveal-pending");
+      entry.target.classList.add("is-revealed");
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: .12, rootMargin: "0px 0px -36px 0px" });
+  document.querySelectorAll(
+    ".reveal-section, .reveal-card, .event-fact, .theme-card, .track-problem-card, .timeline-card, .round-card, .reward-card"
+  ).forEach((element, index) => {
+    element.dataset.revealPending = "";
+    element.style.setProperty("--reveal-delay", `${Math.min(index % 5, 4) * 70}ms`);
+    revealObserver.observe(element);
+  });
 }

@@ -347,3 +347,64 @@
     transition: none;
   }
 }
+
+.people-preview-section,
+.people-judges-section {
+  background:
+    radial-gradient(ellipse at 78% 32%, rgba(57, 165, 255, .16), transparent 40%),
+    #071426;
+}
+
+.people-judges-section::before {
+  background-image:
+    linear-gradient(rgba(100, 169, 255, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 169, 255, .08) 1px, transparent 1px);
+}
+
+.people-roster-section:not(.people-judges-section) {
+  background: #0a1c35;
+}
+
+.people-card {
+  border-color: rgba(116, 179, 255, .24);
+  background: linear-gradient(145deg, rgba(17, 47, 82, .82), rgba(8, 26, 50, .9));
+  box-shadow: inset 0 1px 0 rgba(198, 226, 255, .08), 0 16px 42px rgba(0, 0, 0, .2);
+  backdrop-filter: blur(14px) saturate(135%);
+}
+
+.people-card-photo {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(57, 165, 255, .22), transparent 40%),
+    #0d2341;
+}
+
+.people-card:hover,
+.people-card:focus-within {
+  border-color: rgba(57, 165, 255, .65);
+  box-shadow: 0 0 28px rgba(57, 165, 255, .12), inset 0 1px 0 rgba(198, 226, 255, .1);
+}
+
+.people-announcement,
+.people-roster-announcement {
+  border-color: rgba(57, 165, 255, .45);
+  background:
+    linear-gradient(rgba(100, 169, 255, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 169, 255, .06) 1px, transparent 1px),
+    linear-gradient(145deg, #102b4b, #081a32);
+  background-size: 32px 32px, 32px 32px, auto;
+  box-shadow: inset 0 1px 0 rgba(198, 226, 255, .08), 0 0 28px rgba(57, 165, 255, .1);
+}
+
+.people-carousel-arrow {
+  border-color: rgba(57, 165, 255, .65);
+  background: rgba(13, 35, 65, .78);
+  color: var(--electric);
+  backdrop-filter: blur(12px);
+}
+
+.people-carousel-arrow:hover,
+.people-carousel-arrow:focus-visible {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--ink);
+}

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 540" fill="none">
+  <defs>
+    <linearGradient id="suit" x1="120" y1="170" x2="340" y2="470" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f0f7ff"/>
+      <stop offset=".34" stop-color="#9eb7d8"/>
+      <stop offset=".7" stop-color="#4f6e9b"/>
+      <stop offset="1" stop-color="#172b4c"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="207" y1="65" x2="303" y2="185" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7ce7ff"/>
+      <stop offset=".3" stop-color="#237dff"/>
+      <stop offset=".75" stop-color="#081633"/>
+      <stop offset="1" stop-color="#193d79"/>
+    </linearGradient>
+    <linearGradient id="glove" x1="46" y1="156" x2="119" y2="219" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#eef7ff"/>
+      <stop offset="1" stop-color="#718cad"/>
+    </linearGradient>
+    <filter id="blue-glow" x="-40%" y="-35%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feColorMatrix in="blur" values="0 0 0 0 .08 0 0 0 0 .48 0 0 0 0 1 0 0 0 .7 0" result="glow"/>
+      <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#blue-glow)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m295 202 63 12 28 40-7 117-43 26-51-26 8-144 2-25Z" fill="#243d62" stroke="#a9d8ff" stroke-width="4"/>
+    <path d="m309 223 42 8 20 29-5 80-30 20-34-18 5-104 2-15Z" fill="#102544" stroke="#4aa5ff" stroke-width="3"/>
+    <path d="M206 188c21-24 75-34 109-8l37 99-17 129c-34 24-105 27-153 3l-13-119 37-104Z" fill="url(#suit)" stroke="#d6e8ff" stroke-width="5"/>
+    <path d="m224 205 27 33-13 67-34 32-27-33 10-66 37-33Z" fill="#b9cce3" stroke="#e9f4ff" stroke-width="4"/>
+    <path d="m198 226-55-39-45-8-22-17-23 5-13 20 20 8-12 8 8 17 20 3 12 13 36-4 53 37" fill="url(#suit)" stroke="#d9eaff" stroke-width="5"/>
+    <path d="m66 160-11-18-11 5 5 19m32 4-5-21-12 2 1 22m-9 12-20-2-2 12 24 6" fill="url(#glove)" stroke="#eff7ff" stroke-width="4"/>
+    <path d="m329 229 30 55-17 52-28 24-18-28 13-54-19-32" fill="url(#suit)" stroke="#d4e7ff" stroke-width="5"/>
+    <path d="m345 330 25 4 15 20-7 18-21 2-20-17Z" fill="#94abc8" stroke="#d9eaff" stroke-width="4"/>
+    <path d="m206 389 54 12-17 67-42 26-24-16 13-50 16-39Z" fill="url(#suit)" stroke="#d6e8ff" stroke-width="5"/>
+    <path d="m271 397 51-4 21 55-8 39-37 12-25-37-2-65Z" fill="url(#suit)" stroke="#d6e8ff" stroke-width="5"/>
+    <path d="m178 477 38 8-4 25-43 9-30-10 5-14 34-18Zm126 11 38-7 15 12 35 10-6 15-51 4-31-12v-22Z" fill="#233d62" stroke="#b5d7fa" stroke-width="4"/>
+    <path d="M190 125c0-47 34-82 76-82s77 35 77 82-35 76-77 76-76-29-76-76Z" fill="url(#suit)" stroke="#e3f2ff" stroke-width="7"/>
+    <path d="M202 125c0-38 28-66 64-66s65 28 65 66-29 61-65 61-64-23-64-61Z" fill="url(#visor)" stroke="#55c8ff" stroke-width="4"/>
+    <path d="M218 98c13-23 35-34 57-31" stroke="#e8faff" stroke-opacity=".85" stroke-width="6"/>
+    <path d="m221 218 31 18m46-29-27 31m-63 95 78 1m-83 26 74 9m-71 33 65 7" stroke="#477fbd" stroke-width="5"/>
+    <path d="m240 242-10 50m42-47-10 48m-50 83 11 31m44-27-5 34" stroke="#e8f4ff" stroke-opacity=".65" stroke-width="3"/>
+    <path d="M229 111c12-14 31-20 49-16" stroke="#d8f6ff" stroke-opacity=".86" stroke-width="5"/>
+    <path d="m309 200 46 12m-45 166 48-21" stroke="#b6ff00" stroke-width="4"/>
+  </g>
+</svg>
