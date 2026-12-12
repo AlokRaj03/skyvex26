@@ -21,7 +21,6 @@ export interface EventData {
   contactEmail: string;
   timeline: TimelineMilestone[];
   awards: Award[];
-  specialRecognitions: string[];
   themes: [string, string][];
   schedule: {
     arrival: string;
@@ -67,11 +66,6 @@ export const SKYVEX_DATA: EventData = {
     { place: "Winner", amount: "₹50,000" },
     { place: "1st Runner-up", amount: "₹25,000" },
     { place: "2nd Runner-up", amount: "₹11,000" },
-  ],
-  specialRecognitions: [
-    "Best Bharat-first Product",
-    "Best Women-led Team",
-    "Best First-time Team",
   ],
   themes: [
     [

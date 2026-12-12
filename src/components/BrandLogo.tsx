@@ -1,42 +1,37 @@
+import Image from "next/image";
 import Link from "next/link";
 
 interface BrandLogoProps {
   href?: string;
-  showMark?: boolean;
 }
 
-export function BrandLogo({ href = "/", showMark = false }: BrandLogoProps) {
-  const content = showMark ? (
+export function BrandLogo({ href = "/" }: BrandLogoProps) {
+  const content = (
     <>
-      <span className="brand-mark" aria-hidden="true">
-        <i></i>
-        <i></i>
-        <i></i>
-      </span>
-      <span>
+      <Image
+        className="brand-logo-image"
+        src="/assets/tit-logo.png"
+        alt="Technocrats Institute of Technology emblem"
+        width={768}
+        height={832}
+      />
+      <span className="brand-copy">
         <strong>SKYVEX &rsquo;26</strong>
         <small>National Hackathon</small>
       </span>
     </>
-  ) : (
-    <>
-      <strong>SKYVEX &rsquo;26</strong>
-      <small>National Hackathon</small>
-    </>
   );
-
-  const className = showMark ? "brand brand-subpage" : "brand";
 
   if (href.startsWith("#")) {
     return (
-      <a className={className} href={href}>
+      <a className="brand" href={href}>
         {content}
       </a>
     );
   }
 
   return (
-    <Link className={className} href={href}>
+    <Link className="brand" href={href}>
       {content}
     </Link>
   );

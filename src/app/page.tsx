@@ -7,8 +7,6 @@ import { OrbitalPlanet } from "@/components/OrbitalPlanet";
 import { PartnerShowcase } from "@/components/PartnerShowcase";
 import { PeopleCarousel } from "@/components/PeopleCarousel";
 import { RegistrationButton } from "@/components/RegistrationButton";
-import { ScheduleTabs } from "@/components/ScheduleTabs";
-import { SessionsAccordion } from "@/components/SessionsAccordion";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { VenueCarousel } from "@/components/VenueCarousel";
@@ -53,60 +51,6 @@ const TRACK_VISUALS = [
     iconSrc: "/figma/99473.svg",
     featured: false,
   },
-] as const;
-
-const JUDGING_CRITERIA = [
-  "Working product",
-  "Problem\u2013solution fit",
-  "Business model and first-user strategy",
-  "Technical quality",
-  "Pitch and live demo",
-  "Innovation",
-] as const;
-
-const COMPETITION_RULES = [
-  "Write all product code during the 24-hour final. Open-source libraries, frameworks, public APIs, and UI kits are allowed. Old projects, purchased code, and copied code are grounds for disqualification.",
-  "Declare any basic starter boilerplate, including authentication starters, at check-in.",
-  "Teams own their projects. Sponsors or organizers acquire rights only through written agreement.",
-  "AI coding assistants are allowed. Team members must be able to explain their product and implementation.",
-  "Use one public GitHub repository per team and commit at least once every three hours.",
-  "Meet the public deployment checkpoint and final submission deadline. Late submissions are ineligible.",
-  "Bring laptops, chargers, and extension boards. Campus Wi-Fi is provided. Teams should carry backup mobile data.",
-  "Respect fellow participants and event infrastructure. Harassment, plagiarism, cheating, and network tampering are grounds for disqualification.",
-] as const;
-
-const ELIGIBILITY_ROWS = [
-  [
-    "Participants",
-    "Full-time UG or PG students at recognized Indian institutions.",
-  ],
-  [
-    "Team size",
-    "3\u20134 members. Cross-college teams are welcome. Each participant may join one team.",
-  ],
-  [
-    "Final attendance",
-    "All members of shortlisted teams must attend the entire on-campus round.",
-  ],
-  [
-    "Member changes",
-    "Written organizer approval is required after shortlisting.",
-  ],
-  ["Identification", "Carry a college ID and government-issued photo ID."],
-  ["Round 1", "Free."],
-  [
-    "Round 2",
-    "\u20b9350 per shortlisted participant, covering meals, participant kit, and campus arrangements.",
-  ],
-  ["Refunds", "Non-refundable unless organizers cancel the event."],
-] as const;
-
-const ENTRY_STEPS = [
-  "Register on Unstop",
-  "Submit your idea",
-  "Check the shortlist",
-  "Confirm your seat",
-  "Build on campus",
 ] as const;
 
 const DEEP_SPACE_STARS = [
@@ -378,23 +322,6 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="recognitions-panel">
-              <h3>Special recognitions</h3>
-              <div id="recognition-list" className="recognitions-chips">
-                {SKYVEX_DATA.specialRecognitions.map((item) => (
-                  <span key={item} className="mission-chip">
-                    {item}
-                  </span>
-                ))}
-              </div>
-              <p className="recognitions-note">
-                Bring your own idea within one of these five tracks. The
-                complete problem statement catalogue is coming soon.
-              </p>
-              <p className="recognitions-micro">
-                Cash values and sponsor challenge tracks to be confirmed.
-              </p>
-            </div>
           </div>
         </section>
 
@@ -548,119 +475,6 @@ export default function HomePage() {
                 5-minute pitch with a live demo, followed by 3 minutes of
                 Q&amp;A.
               </p>
-            </div>
-          </div>
-        </section>
-
-        {/* 06 / Mission Control — Schedule & Sessions */}
-        <section id="schedule" className="band-surface">
-          <div className="section-container">
-            <div className="mission-chapter">
-              <span className="beacon-dot" aria-hidden="true" />
-              <p>06 &nbsp; / &nbsp; MISSION CONTROL</p>
-            </div>
-
-            <div className="schedule-split">
-              <div className="schedule-heading-col">
-                <p className="section-kicker">
-                  05 &nbsp; / &nbsp; EVENT PROGRAMME
-                </p>
-                <h2 className="display-h2">
-                  On-campus
-                  <br />
-                  schedule.
-                </h2>
-                <p className="section-intro-copy">
-                  Round 2 dates and detailed timings will be announced.
-                </p>
-              </div>
-
-              <ScheduleTabs />
-            </div>
-
-            <SessionsAccordion />
-
-            <p className="timeline-footnote">
-              Speaker, mentor, and judge names will be announced after
-              confirmation.
-            </p>
-          </div>
-        </section>
-
-        {/* 07 / Flight Protocol — Judging, Rules & Eligibility */}
-        <section id="guidelines" className="band-midnight">
-          <div className="section-container">
-            <div className="mission-chapter">
-              <span className="beacon-dot" aria-hidden="true" />
-              <p>07 &nbsp; / &nbsp; FLIGHT PROTOCOL</p>
-            </div>
-
-            <div className="section-heading-stack">
-              <p className="section-kicker">06 &nbsp; / &nbsp; RULES</p>
-              <h2 className="display-h2">
-                Judging, rules
-                <br />
-                &amp; eligibility.
-              </h2>
-            </div>
-
-            <div className="criteria-section-wrap">
-              <div className="criteria-grid">
-                {JUDGING_CRITERIA.map((criterion, index) => (
-                  <div key={criterion} className="criteria-card">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <strong>{criterion}</strong>
-                  </div>
-                ))}
-              </div>
-              <p className="timeline-footnote">
-                Organizers share scoring weights with shortlisted teams before
-                Round 2. Judges&rsquo; decisions are final.
-              </p>
-            </div>
-
-            <div className="rules-split">
-              <ol className="rule-list">
-                {COMPETITION_RULES.map((rule, index) => (
-                  <li key={rule}>
-                    <span className="rule-num">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="rule-text">{rule}</span>
-                  </li>
-                ))}
-              </ol>
-
-              <aside className="rulebook-card">
-                <small>Official rulebook</small>
-                <strong>Full rulebook coming soon</strong>
-              </aside>
-            </div>
-
-            <div className="eligibility-wrap">
-              <h3 className="eligibility-heading">Eligibility &amp; fees</h3>
-              <div className="eligibility-table">
-                {ELIGIBILITY_ROWS.map(([label, detail]) => (
-                  <div key={label} className="eligibility-row">
-                    <div className="eligibility-key">{label}</div>
-                    <div className="eligibility-val">{detail}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="entry-pathway">
-              {ENTRY_STEPS.map((step, index) => (
-                <span key={step}>
-                  <span className="entry-pathway-mobile-num">
-                    {String(index + 1).padStart(2, "0")} &middot;{" "}
-                  </span>
-                  {step}
-                  {index < ENTRY_STEPS.length - 1 ? (
-                    <span className="entry-pathway-arrow"> &nbsp;&rarr;</span>
-                  ) : null}
-                </span>
-              ))}
             </div>
           </div>
         </section>
@@ -835,10 +649,6 @@ export default function HomePage() {
 
               <div className="faq-list-col">
                 <FaqAccordion />
-                <a className="faq-more" href="#guidelines">
-                  See full eligibility &amp; rules{" "}
-                  <span aria-hidden="true">&#8599;</span>
-                </a>
               </div>
             </div>
           </div>

@@ -30,18 +30,6 @@ const NAV_LINKS = [
     previewLabel: "04 / LAUNCH WINDOW",
   },
   {
-    href: "#schedule",
-    label: "Schedule",
-    previewSrc: "/assets/tit-main-building.webp",
-    previewLabel: "06 / ON CAMPUS",
-  },
-  {
-    href: "#guidelines",
-    label: "Rules",
-    previewSrc: "/hero/astronaut-preview.webp",
-    previewLabel: "07 / FLIGHT PROTOCOL",
-  },
-  {
     href: "#partners-showcase",
     label: "Partners",
     previewSrc: "/figma/a98cc.png",

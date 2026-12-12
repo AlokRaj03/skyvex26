@@ -120,7 +120,7 @@ export function SiteFooter({ brandHref = "#top" }: SiteFooterProps) {
 
         <div className="footer-bottom-divider" aria-hidden="true" />
         <p className="footer-bottom-caption">
-          SKYVEX &rsquo;26 / NATIONAL STUDENT STARTUP HACKATHON
+          © 2026 Student Council, TIT Bhopal. All rights reserved.
         </p>
       </div>
     </footer>

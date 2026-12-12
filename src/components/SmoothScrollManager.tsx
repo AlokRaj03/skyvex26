@@ -614,13 +614,6 @@ export function SmoothScrollManager() {
             stagger: 0.07,
           },
           { container: ".round-grid", item: ".round-capsule", stagger: 0.1 },
-          { container: ".schedule-split", item: ":scope > div", stagger: 0.1 },
-          { container: ".sessions-block", item: ".session-row", stagger: 0.05 },
-          {
-            container: ".criteria-grid",
-            item: ".criteria-card",
-            stagger: 0.05,
-          },
           { container: ".prize-podium", item: ".podium-card", stagger: 0.08 },
           {
             container: ".partners-cards-grid",
@@ -653,7 +646,7 @@ export function SmoothScrollManager() {
         });
 
         const singleReveals = gsap.utils.toArray<HTMLElement>(
-          ".recognitions-panel, .submission-box, .rules-split, .eligibility-wrap, .coordinators-bar, .faq-split, .final-call-cta"
+          ".submission-box, .coordinators-bar, .faq-split, .final-call-cta"
         );
         singleReveals.forEach((el) => {
           gsap.from(el, {
